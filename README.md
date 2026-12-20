@@ -1,3 +1,5 @@
+> **Private SHWM experiment** — Cielo + SHWM v0.1.16-shwm.1. For the optional Node-RED / weather-station integration, [installation, configuration and testing](README-SHWM.md). This is an independent private import of Fabio Scarparo's project; the upstream project and original bundle are unchanged. The documentation below describes upstream Cielo.
+
 <p align="center">
   <img alt="Cielo Weather Card" src="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/banner.jpg" width="100%">
 </p>

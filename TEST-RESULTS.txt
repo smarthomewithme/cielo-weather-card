@@ -1,0 +1,44 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> cielo-shwm-weather-card@0.1.16-shwm.1 test
+> node --test tests/*.test.mjs
+
+✔ equinox noon sun is overhead at the equator (1.159767ms)
+✔ June solstice declination (0.232656ms)
+✔ sun in the south at local noon, northern hemisphere (0.148371ms)
+✔ sunrise and sunset in Rome on the summer solstice (2.94173ms)
+✔ polar night has no sunrise (5.099153ms)
+✔ moon phase at the April 2024 eclipse and the next full moon (0.306627ms)
+✔ src and dist contain no ES2021 logical assignment (3.793208ms)
+✔ Polish covers every card and editor string without English fallback (1.32952ms)
+✔ Home Assistant selects Polish for pl and pl-PL (0.494667ms)
+✔ every language covers every English string, with the same placeholders (7.152291ms)
+✔ scrollFromLeft is scrollLeft in left-to-right layouts (3.522125ms)
+✔ scrollFromLeft handles the standard RTL model, 0 at the right edge and negative leftwards (1.609667ms)
+✔ scrollFromLeft handles the older WebView RTL model, the maximum at the right edge (1.602306ms)
+✔ rtlScrollIsPositive detects the older model once and removes its probe (1.734923ms)
+✔ rtlScrollIsPositive detects the standard model and caches it (1.794402ms)
+✔ rtlScrollIsPositive does not cache a probe without layout (1.54444ms)
+✔ rtlScrollIsPositive is false without a document (1.543389ms)
+✔ native card stays native without SHWM config (1.607634ms)
+✔ no local sensors: native Cielo (0.190954ms)
+✔ temperature only: hybrid (0.195091ms)
+✔ full station: hybrid (0.195862ms)
+✔ absent MQTT sensor: native (0.130464ms)
+✔ expired forecast: native (0.129813ms)
+✔ unavailable hybrid weather: native (0.106708ms)
+✔ unknown sensor value does not disable hybrid forecast: per-field fallback belongs to template (0.097465ms)
+✔ invalid configured entity ID: native (0.31576ms)
+✔ rain total zero is valid, stale rain is hidden (0.410591ms)
+✔ lux uses measured value and units only (0.22855ms)
+✔ node-red function compiles and publishes all configured station fields (3.31103ms)
+✔ source switch tears down previous forecast and ignores late callbacks (7.7426ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 180.070655
+Template checks passed: native model, fresh local values, unit conversion, stale/invalid/missing states, zero, condition fallback

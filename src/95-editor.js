@@ -17,6 +17,8 @@ function editorSchema(hass, config) {
   const opt = (prefix, values) => values.map((value) => ({ value, label: t(hass, `${prefix}_${value}`) }));
   return [
     { name: "entity", required: true, selector: { entity: { filter: { domain: "weather" } } } },
+    { name: "shwm_weather_entity", selector: { entity: { filter: { domain: "weather" } } } },
+    { name: "shwm_forecast_sensor", selector: { entity: { filter: { domain: "sensor" } } } },
     {
       type: "grid",
       name: "",
@@ -159,7 +161,12 @@ class CieloWeatherCardEditor extends HTMLElement {
     this._form.hass = this._hass;
     this._form.data = { ...DEFAULTS, show_clock: kiosk, ...this._config };
     this._form.schema = this._schema;
-    this._form.computeLabel = (s) => t(this._hass, `editor_${s.name}`, null) ?? s.name;
+    this._form.computeLabel = (s) => {
+      const pl = langOf(this._hass) === "pl";
+      if (s.name === "shwm_weather_entity") return pl ? "Pogoda hybrydowa SHWM (opcjonalnie)" : "SHWM hybrid weather (optional)";
+      if (s.name === "shwm_forecast_sensor") return pl ? "Encja prognozy SHWM (opcjonalnie)" : "SHWM forecast sensor (optional)";
+      return t(this._hass, `editor_${s.name}`, null) ?? s.name;
+    };
     this._form.computeHelper = (s) => t(this._hass, `helper_${s.name}`, null);
   }
 }

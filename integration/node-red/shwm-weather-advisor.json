@@ -1,0 +1,844 @@
+[
+  {
+    "id": "5a9e120000000001",
+    "type": "subflow",
+    "name": "SHWM Weather Advisor 1.5 RC10 SHWM1",
+    "info": "## Quick setup\n- Language: automatic from HA, Polish or English.\n- Temperature / humidity / pressure sensors: optional HA entity IDs. Leave empty to use model values.\n- Current weather: optional external HA weather entity. Do not select the generated Pogodynka.\n- Home Assistant: select your existing HA server in CONFIG.\n- MQTT / HA sensors: enable to publish the forecast and discovery. Select your existing MQTT broker in CONFIG. Both internal MQTT nodes are already enabled. If MQTT is not needed, leave the toggle off and keep the inert \"SHWM — MQTT disabled\" broker (autoConnect=false). Do not use that placeholder when MQTT is enabled. Selecting a real broker with MQTT disabled suppresses weather publications and refresh commands, but the MQTT nodes may still connect/subscribe. No Edit subflow needed.\n- Location and time zone: automatically read from the selected HA server (get_config). No manual coordinates needed. ICON region: Auto recommended. Extra forecast is optional and not an independent vote.\n- Device name and MQTT prefix: leave defaults unless required. Fixed instance ID: shwm_weather. One instance per MQTT topic namespace.\n\n## Connections\nOUT 1: plain text msg.payload for own notifier / TTS. Any incoming public trigger requests a message, except explicit refresh. Local sensors are queried from HA; if no response is received within 5 seconds, model values are used. A late response cannot emit a duplicate. OUT 2: forecast and diagnostics. Refresh automatically every 6 hours; retries on failure and at date rollover. Manual msg.topic=refresh fetches without sending a weather message. Default Node-RED context only. No heating calculations, automatic reports or alerts. Model agreement threshold remains 2°C for diagnostics. Full five-day forecast with hourly temperatures; conditions use Open-Meteo Best Match. Local sensors are optional and read at message delivery. MQTT schema for Pogodynka RC2 unchanged.",
+    "category": "SHWM",
+    "in": [
+      {
+        "x": 60,
+        "y": 100,
+        "wires": [
+          {
+            "id": "5a9e120000000009"
+          }
+        ]
+      }
+    ],
+    "out": [
+      {
+        "x": 1020,
+        "y": 220,
+        "wires": [
+          {
+            "id": "5a9e120000000002",
+            "port": 3
+          }
+        ]
+      },
+      {
+        "x": 1020,
+        "y": 290,
+        "wires": [
+          {
+            "id": "5a9e120000000002",
+            "port": 6
+          },
+          {
+            "id": "5a9e120000000002",
+            "port": 7
+          }
+        ]
+      }
+    ],
+    "env": [
+      {
+        "name": "HA_SERVER",
+        "type": "server",
+        "value": "5a9e12000000000b",
+        "ui": {
+          "label": {
+            "en-US": "Home Assistant",
+            "pl": "Home Assistant",
+            "pl-PL": "Home Assistant"
+          },
+          "type": "conf-types"
+        }
+      },
+      {
+        "name": "LANGUAGE",
+        "type": "str",
+        "value": "auto",
+        "ui": {
+          "label": {
+            "en-US": "Language",
+            "pl": "Język",
+            "pl-PL": "Język"
+          },
+          "type": "select",
+          "opts": {
+            "opts": [
+              {
+                "v": "auto",
+                "l": {
+                  "en-US": "Automatic",
+                  "pl": "Automatycznie",
+                  "pl-PL": "Automatycznie"
+                }
+              },
+              {
+                "v": "pl",
+                "l": {
+                  "en-US": "Polski",
+                  "pl": "Polski",
+                  "pl-PL": "Polski"
+                }
+              },
+              {
+                "v": "en",
+                "l": {
+                  "en-US": "English",
+                  "pl": "Angielski",
+                  "pl-PL": "Angielski"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "OUTDOOR_TEMP_ENTITY",
+        "type": "str",
+        "value": "",
+        "ui": {
+          "label": {
+            "en-US": "Temperature sensor",
+            "pl": "Czujnik temperatury",
+            "pl-PL": "Czujnik temperatury"
+          },
+          "type": "input",
+          "opts": {
+            "types": [
+              "str"
+            ]
+          }
+        }
+      },
+      {
+        "name": "OUTDOOR_HUMIDITY_ENTITY",
+        "type": "str",
+        "value": "",
+        "ui": {
+          "label": {
+            "en-US": "Humidity sensor",
+            "pl": "Czujnik wilgotności",
+            "pl-PL": "Czujnik wilgotności"
+          },
+          "type": "input",
+          "opts": {
+            "types": [
+              "str"
+            ]
+          }
+        }
+      },
+      {
+        "name": "OUTDOOR_PRESSURE_ENTITY",
+        "type": "str",
+        "value": "",
+        "ui": {
+          "label": {
+            "en-US": "Pressure sensor",
+            "pl": "Czujnik ciśnienia",
+            "pl-PL": "Czujnik ciśnienia"
+          },
+          "type": "input",
+          "opts": {
+            "types": [
+              "str"
+            ]
+          }
+        }
+      },
+      {
+        "name": "CURRENT_WEATHER_ENTITY",
+        "type": "str",
+        "value": "",
+        "ui": {
+          "label": {
+            "en-US": "Current weather",
+            "pl": "Aktualna pogoda",
+            "pl-PL": "Aktualna pogoda"
+          },
+          "type": "input",
+          "opts": {
+            "types": [
+              "str"
+            ]
+          }
+        }
+      },
+      {
+        "name": "OUTDOOR_UV_ENTITY",
+        "type": "str",
+        "value": "",
+        "ui": {
+          "label": {
+            "en-US": "UV index",
+            "pl": "Indeks UV",
+            "pl-PL": "Indeks UV"
+          },
+          "type": "input",
+          "opts": {
+            "types": [
+              "str"
+            ]
+          }
+        }
+      },
+      {
+        "name": "OUTDOOR_WIND_GUST_ENTITY",
+        "type": "str",
+        "value": "",
+        "ui": {
+          "label": {
+            "en-US": "Wind gust",
+            "pl": "Porywy wiatru",
+            "pl-PL": "Porywy wiatru"
+          },
+          "type": "input",
+          "opts": {
+            "types": [
+              "str"
+            ]
+          }
+        }
+      },
+      {
+        "name": "OUTDOOR_WIND_BEARING_ENTITY",
+        "type": "str",
+        "value": "",
+        "ui": {
+          "label": {
+            "en-US": "Wind bearing",
+            "pl": "Kierunek wiatru",
+            "pl-PL": "Kierunek wiatru"
+          },
+          "type": "input",
+          "opts": {
+            "types": [
+              "str"
+            ]
+          }
+        }
+      },
+      {
+        "name": "OUTDOOR_WIND_SPEED_ENTITY",
+        "type": "str",
+        "value": "",
+        "ui": {
+          "label": {
+            "en-US": "Wind speed",
+            "pl": "Prędkość wiatru",
+            "pl-PL": "Prędkość wiatru"
+          },
+          "type": "input",
+          "opts": {
+            "types": [
+              "str"
+            ]
+          }
+        }
+      },
+      {
+        "name": "OUTDOOR_ILLUMINANCE_ENTITY",
+        "type": "str",
+        "value": "",
+        "ui": {
+          "label": {
+            "en-US": "Illuminance",
+            "pl": "Natężenie światła",
+            "pl-PL": "Natężenie światła"
+          },
+          "type": "input",
+          "opts": {
+            "types": [
+              "str"
+            ]
+          }
+        }
+      },
+      {
+        "name": "OUTDOOR_RAIN_TOTAL_ENTITY",
+        "type": "str",
+        "value": "",
+        "ui": {
+          "label": {
+            "en-US": "Rain total",
+            "pl": "Suma opadu",
+            "pl-PL": "Suma opadu"
+          },
+          "type": "input",
+          "opts": {
+            "types": [
+              "str"
+            ]
+          }
+        }
+      },
+      {
+        "name": "LOCAL_MAX_AGE_MIN",
+        "type": "num",
+        "value": "30",
+        "ui": {
+          "label": {
+            "en-US": "Sensor max age (minutes)",
+            "pl": "Maks. wiek pomiaru (min)",
+            "pl-PL": "Maks. wiek pomiaru (min)"
+          },
+          "type": "input",
+          "opts": {
+            "types": [
+              "num"
+            ]
+          }
+        }
+      },
+      {
+        "name": "MQTT_ENABLED",
+        "type": "bool",
+        "value": "false",
+        "ui": {
+          "label": {
+            "en-US": "MQTT / HA sensors",
+            "pl": "MQTT / encje HA",
+            "pl-PL": "MQTT / encje HA"
+          },
+          "type": "checkbox"
+        }
+      },
+      {
+        "name": "MQTT_BROKER",
+        "type": "mqtt-broker",
+        "value": "5a9e12000000000c",
+        "ui": {
+          "label": {
+            "en-US": "MQTT broker",
+            "pl": "Broker MQTT",
+            "pl-PL": "Broker MQTT"
+          },
+          "type": "conf-types"
+        }
+      },
+      {
+        "name": "ICON_MODE",
+        "type": "str",
+        "value": "auto",
+        "ui": {
+          "label": {
+            "en-US": "ICON region",
+            "pl": "Region ICON",
+            "pl-PL": "Region ICON"
+          },
+          "type": "select",
+          "opts": {
+            "opts": [
+              {
+                "v": "auto",
+                "l": {
+                  "en-US": "Automatic",
+                  "pl": "Automatycznie",
+                  "pl-PL": "Automatycznie"
+                }
+              },
+              {
+                "v": "eu",
+                "l": {
+                  "en-US": "Europe",
+                  "pl": "Europa",
+                  "pl-PL": "Europa"
+                }
+              },
+              {
+                "v": "global",
+                "l": {
+                  "en-US": "Global",
+                  "pl": "Globalny",
+                  "pl-PL": "Globalny"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "WEATHER_ENTITY",
+        "type": "str",
+        "value": "",
+        "ui": {
+          "label": {
+            "en-US": "Extra forecast",
+            "pl": "Dodatkowa prognoza",
+            "pl-PL": "Dodatkowa prognoza"
+          },
+          "type": "input",
+          "opts": {
+            "types": [
+              "str"
+            ]
+          }
+        }
+      },
+      {
+        "name": "DEVICE_NAME",
+        "type": "str",
+        "value": "SHWM Weather Advisor",
+        "ui": {
+          "label": {
+            "en-US": "Device name",
+            "pl": "Nazwa urządzenia",
+            "pl-PL": "Nazwa urządzenia"
+          },
+          "type": "input",
+          "opts": {
+            "types": [
+              "str"
+            ]
+          }
+        }
+      },
+      {
+        "name": "DISCOVERY_PREFIX",
+        "type": "str",
+        "value": "homeassistant",
+        "ui": {
+          "label": {
+            "en-US": "MQTT prefix",
+            "pl": "Prefiks MQTT",
+            "pl-PL": "Prefiks MQTT"
+          },
+          "type": "input",
+          "opts": {
+            "types": [
+              "str"
+            ]
+          }
+        }
+      }
+    ],
+    "meta": {},
+    "color": "#A6BBCF",
+    "outputLabels": [
+      "Weather message (on demand)",
+      "Forecast & diagnostics"
+    ]
+  },
+  {
+    "id": "5a9e120000000002",
+    "type": "function",
+    "z": "5a9e120000000001",
+    "name": "Weather consensus • MQTT",
+    "func": "// SHWM Weather Advisor 1.5 RC10 SHWM1 — weather only, messages on demand.\nconst N=Date.now(), H=3600000, out=Array(9).fill(null);\nconst str=(k,d='')=>String(env.get(k)??d).trim();\nconst yes=k=>String(env.get(k)).toLowerCase()==='true';\nconst get=k=>context.get(k);\nconst set=(k,v)=>context.set(k,v);\nconst cfg={name:str('DEVICE_NAME','SHWM Weather Advisor'),id:'shwm_weather',lang:str('LANGUAGE','auto'),weather:str('WEATHER_ENTITY'),mqtt:yes('MQTT_ENABLED'),prefix:str('DISCOVERY_PREFIX','homeassistant'),interval:6*H,agree:2,icon:str('ICON_MODE','auto'),currentWeather:str('CURRENT_WEATHER_ENTITY'),localTemp:str('OUTDOOR_TEMP_ENTITY'),localHum:str('OUTDOOR_HUMIDITY_ENTITY'),localPressure:str('OUTDOOR_PRESSURE_ENTITY'),localWind:str('OUTDOOR_WIND_SPEED_ENTITY'),localBearing:str('OUTDOOR_WIND_BEARING_ENTITY'),localGust:str('OUTDOOR_WIND_GUST_ENTITY'),localUV:str('OUTDOOR_UV_ENTITY'),localRain:str('OUTDOOR_RAIN_TOTAL_ENTITY'),localLux:str('OUTDOOR_ILLUMINANCE_ENTITY'),localMaxAge:Math.max(1,Math.min(1440,Number(str('LOCAL_MAX_AGE_MIN','30'))||30))};\nif(!/^[a-zA-Z0-9_-]+$/.test(cfg.id)||!cfg.prefix||/[+#]/.test(cfg.prefix)){node.status({fill:'red',shape:'ring',text:'Invalid CONFIG'});return null;}\nlet st=get('state')||{}, job=context.get('job')||null;\nconst save=()=>set('state',st);\nfunction append(i,m){out[i]=out[i]===null?m:[].concat(out[i],m);}\nfunction message(kind,p){const pl=(st.lang||cfg.lang)==='pl';append(3,{topic:'shwm/weather',payload:p,weather_kind:kind,luba:{name:pl?'🌡️ SHWM — pogoda':'🌡️ SHWM — weather'}});}\nfunction put(i,p){const kind=i===6?'forecast':'diagnostic';append(i,{topic:'shwm/weather/'+kind,payload:p,weather_kind:kind});}\nconst requestHA=(stage,data)=>{append(0,{_shwm:stage,_run:job?.id,payload:{protocol:'websocket',data}});};\nconst http=(stage,model)=>{const p=job.loc;out[1]={_shwm:stage,_run:job.id,url:'https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(p.lat)+'&longitude='+encodeURIComponent(p.lon)+'&hourly=temperature_2m&temperature_unit=celsius&timeformat=unixtime&timezone=GMT&past_days=1&forecast_days=6&models='+model,requestTimeout:20000};};\nfunction conditionsRequest(){const p=job.loc;out[1]={_shwm:'conditions',_run:job.id,url:'https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(p.lat)+'&longitude='+encodeURIComponent(p.lon)+'&hourly=weather_code,is_day,precipitation,precipitation_probability,relative_humidity_2m,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,cloud_cover,uv_index&wind_speed_unit=kmh&precipitation_unit=mm&timeformat=unixtime&timezone=GMT&past_days=1&forecast_days=6&models=best_match',requestTimeout:20000};}\nconst formatters=new Map();\nconst parts=(t,tz)=>{if(!formatters.has(tz))formatters.set(tz,new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}));return Object.fromEntries(formatters.get(tz).formatToParts(new Date(t)).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));};\nconst date=(t,tz)=>{const p=parts(t,tz);return `${p.year}-${p.month}-${p.day}`;};\nconst nextDate=(d,i)=>new Date(Date.parse(d+'T00:00:00Z')+i*24*H).toISOString().slice(0,10);\nconst finite=v=>typeof v==='number'&&Number.isFinite(v)&&v>=-100&&v<=75;\nconst rounded=v=>Number.isFinite(v)?Math.round(v*10)/10:null;\nconst avg=a=>a.reduce((s,x)=>s+x,0)/a.length;\nfunction parse(body){const h=body?.hourly;if(!Array.isArray(h?.time)||!Array.isArray(h.temperature_2m)||h.time.length!==h.temperature_2m.length||body?.hourly_units?.temperature_2m!=='°C')return {};const a={};for(let i=0;i<h.time.length;i++)if(Number.isInteger(h.time[i])&&h.time[i]%3600===0&&finite(h.temperature_2m[i]))a[h.time[i]*1000]=h.temperature_2m[i];return a;}\nconst conditionNames={sunny:['słonecznie','sunny'],'clear-night':['bezchmurnie','clear'],partlycloudy:['częściowo pochmurno','partly cloudy'],cloudy:['pochmurno','cloudy'],fog:['mgliście','foggy'],rainy:['deszczowo','rainy'],pouring:['ulewny deszcz','heavy rain'],snowy:['śnieżnie','snowy'],'snowy-rainy':['śnieg z deszczem','sleet'],lightning:['burzowo','thundery'],'lightning-rainy':['burzowo z opadami','thunderstorms'],windy:['wietrznie','windy'],'windy-variant':['wietrznie i pochmurno','windy and cloudy'],hail:['grad','hail'],exceptional:['nietypowe warunki','exceptional']};\nfunction wmo(c,day=true){if(c===0)return day?'sunny':'clear-night';if(c===1||c===2)return 'partlycloudy';if(c===3)return 'cloudy';if([45,48].includes(c))return 'fog';if([51,53,55,56,57,61,63,66,67,80,81].includes(c))return 'rainy';if([65,82].includes(c))return 'pouring';if([71,73,75,77,85,86].includes(c))return 'snowy';if([95,96,99].includes(c))return 'lightning-rainy';return null;}\nconst extraFields={humidity:['relative_humidity_2m','%',0,100],pressure:['surface_pressure','hPa',250,1100],wind_speed:['wind_speed_10m','km/h',0,500],wind_bearing:['wind_direction_10m','°',0,360],wind_gust_speed:['wind_gusts_10m','km/h',0,500],visibility:['visibility','m',0,200000],cloud_coverage:['cloud_cover','%',0,100],uv_index:['uv_index','',0,30]};\nfunction parseConditions(body){const h=body?.hourly;if(!Array.isArray(h?.time))return {};const z={};for(let i=0;i<h.time.length;i++){const t=h.time[i];if(!Number.isInteger(t)||t%3600)continue;const code=h.weather_code?.[i],isday=h.is_day?.[i],cond=wmo(code,isday!==0),prec=h.precipitation?.[i],prob=h.precipitation_probability?.[i];z[t*1000]={code:cond?code:null,condition:cond,precipitation:body.hourly_units?.precipitation==='mm'&&typeof prec==='number'&&Number.isFinite(prec)&&prec>=0?prec:null,precipitation_probability:typeof prob==='number'&&Number.isFinite(prob)&&prob>=0&&prob<=100?prob:null};for(const [key,[field,unit,min,max]] of Object.entries(extraFields)){const v=h[field]?.[i];if((body.hourly_units?.[field]===unit||(key==='uv_index'&&['index','Index','UV index','1'].includes(body.hourly_units?.[field])))&&typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max)z[t*1000][key]=key==='visibility'?Math.round(v/100)/10:rounded(v);}}return z;}\nfunction dailyCondition(rows){const codes=rows.map(x=>x.code).filter(x=>x!=null);return codes.length?wmo(Math.max(...codes),true):null;}\nfunction currentValues(r,states,now=N){const row=r?.weather_hourly?.find(x=>Date.parse(x.datetime)===Math.floor(now/H)*H);const state=id=>states?.find(x=>x?.entity_id===id);const measure=(id,kind)=>{const s=state(id);if(!s||s.state===''||s.state==null||!Number.isFinite(Number(s.state)))return null;const ts=Date.parse(s.last_reported||s.last_updated);if(!Number.isFinite(ts)||ts>now+60000||now-ts>cfg.localMaxAge*60000)return null;let v=Number(s.state),u=s.attributes?.unit_of_measurement;if(kind==='temperature'){if(u==='°F')v=(v-32)*5/9;else if(u==='K')v-=273.15;else if(u!=='°C')return null;return finite(v)?rounded(v):null;}if(kind==='humidity')return u==='%'&&v>=0&&v<=100?rounded(v):null;const factor={hPa:1,mbar:1,Pa:0.01,kPa:10,bar:1000,mmHg:1.333223874,inHg:33.8638866667}[u];if(!factor)return null;v*=factor;return v>=250&&v<=1100?rounded(v):null;};const result={};for(const [kind,id] of [['temperature',cfg.localTemp],['humidity',cfg.localHum],['pressure',cfg.localPressure]]){const measured=measure(id,kind),model=row?.[kind];result[kind]={value:measured!==null?measured:typeof model==='number'&&Number.isFinite(model)?model:null,source:measured!==null?'local_sensor':typeof model==='number'&&Number.isFinite(model)?(kind==='temperature'?'temperature_model':'best_match'):'unavailable'};}return result;}\nfunction weatherText(r,states,now=N){\n    const pl=(st.lang||cfg.lang)==='pl';\n    const fmt=x=>pl?String(x).replace('.',','):String(x);\n    const num=x=>pl&&x<0?'minus '+fmt(Math.abs(x)):fmt(x);\n    const degree=x=>{const v=Math.abs(x);if(!pl)return v===1?'degree':'degrees';if(v===1)return 'stopień';if(!Number.isInteger(v))return 'stopnia';return v%10>=2&&v%10<=4&&!(v%100>=12&&v%100<=14)?'stopnie':'stopni';};\n    const temp=x=>num(x)+' '+degree(x);\n    const percent=x=>pl&&!Number.isInteger(x)?'procenta':'procent';\n    const a=r.days[0]||{},b=r.days[1]||{};\n    const row=r.weather_hourly?.find(x=>Date.parse(x.datetime)===Math.floor(now/H)*H);\n    const state=id=>states?.find(x=>x?.entity_id===id);\n    const current=currentValues(r,states,now),actual=current.temperature.value,hum=current.humidity.value;\n    const observed=state(cfg.currentWeather)?.state;\n    const cond=conditionNames[observed]?observed:row?.condition;\n    const name=c=>conditionNames[c]?.[pl?0:1];\n    const nowPl={pouring:'pada ulewny deszcz','snowy-rainy':'pada śnieg z deszczem',hail:'pada grad'};\n    const nowEn={pouring:'there is heavy rain','snowy-rainy':'there is sleet',hail:'there is hail'};\n    const forecastPl={pouring:'spodziewany jest ulewny deszcz','snowy-rainy':'spodziewany jest śnieg z deszczem',hail:'spodziewany jest grad'};\n    const sentences=[];\n    if(finite(actual)){\n        let s=pl?`Temperatura na zewnątrz wynosi ${temp(actual)} Celsjusza`:`The outside temperature is ${temp(actual)} Celsius`;\n        if(hum!==null)s+=pl?`, a wilgotność powietrza ${fmt(hum)} ${percent(hum)}`:`, with humidity at ${fmt(hum)} percent`;\n        sentences.push(s+'.');\n    }else{\n        sentences.push(pl?'Aktualna temperatura jest niedostępna.':'Current temperature is unavailable.');\n        if(hum!==null)sentences.push(pl?`Wilgotność powietrza wynosi ${fmt(hum)} ${percent(hum)}.`:`Humidity is ${fmt(hum)} percent.`);\n    }\n    const remaining=(r.weather_hourly||[]).filter(x=>date(Date.parse(x.datetime),r.timezone)===r.date&&Date.parse(x.datetime)>=Math.floor(now/H)*H);\n    const remCond=dailyCondition(remaining),same=!!name(cond)&&cond===remCond&&remaining.length>0&&remaining.every(x=>x.condition===cond);\n    if(name(cond))sentences.push(pl?`Obecnie ${nowPl[cond]||'jest '+name(cond)}${same?' i taka pogoda utrzyma się do końca dnia':''}.`:`Currently, ${nowEn[cond]||'it is '+name(cond)}${same?', with similar conditions expected for the rest of today':''}.`);\n    const temps=remaining.map(x=>x.temperature).filter(finite);\n    const max=temps.length?Math.max(...temps):null;\n    if(!same&&name(remCond))sentences.push(pl?`Do końca dnia ${forecastPl[remCond]||'będzie '+name(remCond)}.`:`For the rest of today, expect ${name(remCond)} conditions.`);\n    if(finite(max))sentences.push(pl?`Temperatura nie powinna przekroczyć ${num(max)} ${Number.isInteger(Math.abs(max))&&Math.abs(max)!==1?'stopni':'stopnia'}.`:`Temperatures should stay at or below ${temp(max)} for the rest of today.`);\n    else if(finite(a.max))sentences.push(pl?`Prognozowana maksymalna temperatura dzisiaj to ${temp(a.max)}.`:`Today's forecast maximum is ${temp(a.max)}.`);\n    const wet=['rainy','pouring','snowy','lightning-rainy','snowy-rainy','hail'];\n    const rain=remaining.some(x=>x.precipitation>0||wet.includes(x.condition));\n    const probabilities=remaining.map(x=>x.precipitation_probability).filter(x=>typeof x==='number');\n    const prob=probabilities.length?Math.max(...probabilities):null;\n    const dry=remaining.length>0&&remaining.every(x=>x.precipitation===0&&x.condition&&!wet.includes(x.condition))&&(prob===null||prob<20);\n    if(rain){\n        const liquid=remaining.some(x=>['rainy','pouring','lightning-rainy','snowy-rainy'].includes(x.condition));\n        const snow=remaining.some(x=>['snowy','snowy-rainy'].includes(x.condition));\n        sentences.push(liquid?(pl?(snow?'Możliwe są opady deszczu i śniegu, dlatego warto zabrać parasol.':'Spodziewane są opady deszczu, dlatego warto zabrać parasol.'):'Rain is forecast, so consider taking an umbrella.'):(pl?(snow?'Spodziewane są opady śniegu.':'Spodziewane są opady.'):'Precipitation is forecast.'));\n    }else if(prob!==null&&prob>=20)sentences.push(pl?`Możliwe są opady. Maksymalne prawdopodobieństwo godzinowe wynosi ${fmt(prob)} ${percent(prob)}.`:`Precipitation is possible, with an hourly chance of up to ${fmt(prob)} percent.`);\n    else if(dry)sentences.push(pl?'Nie przewiduje się opadów.':'No precipitation is forecast for the rest of today.');\n    if(finite(b.mean)&&finite(b.min)&&finite(b.max)){\n        const delta=r.delta;\n        let intro=pl?'Jutro': 'Tomorrow';\n        if(typeof delta==='number'&&Number.isFinite(delta)){\n            if(Math.abs(delta)<0.5)sentences.push(pl?'Jutro temperatura pozostanie na podobnym poziomie.':'Tomorrow temperatures will be similar.');\n            else sentences.push(pl?`Jutro będzie ${Math.abs(delta)>=3?'znacznie':'nieco'} ${delta<0?'chłodniej':'cieplej'}.`:`Tomorrow will be ${Math.abs(delta)>=3?'much':'a little'} ${delta<0?'colder':'warmer'}.`);\n            intro=pl?'Temperatura':'Temperatures';\n        }\n        if(pl)sentences.push(`${intro==='Jutro'?'Jutro temperatura':intro} będzie się wahać od ${num(b.min)} do ${num(b.max)} ${Number.isInteger(Math.abs(b.max))&&Math.abs(b.max)!==1?'stopni':'stopnia'}, ze średnią dobową wynoszącą ${temp(b.mean)}.`);\n        else sentences.push(`${intro==='Tomorrow'?'Tomorrow, temperatures':intro} will range from ${num(b.min)} to ${temp(b.max)}, with a daily average of ${temp(b.mean)}.`);\n    }else sentences.push(pl?'Prognoza na jutro jest niedostępna.':'Tomorrow’s forecast is unavailable.');\n    if(r.status!=='ok')sentences.push(pl?'Prognoza nie ma pełnego potwierdzenia modeli.':'The forecast lacks full model confirmation.');\n    return sentences.join(' ');\n}\n\n// Current HA values are requested at delivery, not frozen at six-hour refresh.\nfunction sendWeather(kind,r){const prefix=st.fetchFailed?((st.lang||cfg.lang)==='pl'?'Ostatnia poprawna prognoza. ':'Last successful forecast. '):'';if(!valid(r)){message(kind,(st.lang||cfg.lang)==='pl'?'Aktualna prognoza niedostępna.':'Current forecast unavailable.');return;}if(![cfg.localTemp,cfg.localHum,cfg.localPressure,cfg.currentWeather].some(x=>/^(sensor|weather)\\.[a-zA-Z0-9_]+$/.test(x))){message(kind,prefix+weatherText(r,[]));put(7,{status:r.status,current:currentValues(r,[]),event:'message_current'});return;}let pending=context.get('messageJobs')||{};const token=String(N)+'-'+kind+'-'+Math.random().toString(36).slice(2);pending[token]={kind,r,prefix,started:N};context.set('messageJobs',pending);append(0,{_shwm:'message_current',_weather_token:token,payload:{protocol:'websocket',data:{type:'get_states'}}});append(4,{_shwm:'message_timeout',_weather_token:token});}\nfunction finishMessage(token,states){let pending=context.get('messageJobs')||{},p=pending[token];if(!p)return;delete pending[token];context.set('messageJobs',pending);if(!valid(p.r)){message(p.kind,(st.lang||cfg.lang)==='pl'?'Aktualna prognoza niedostępna.':'Current forecast unavailable.');return;}message(p.kind,p.prefix+weatherText(p.r,states));put(7,{status:p.r.status,current:currentValues(p.r,states),event:'message_current'});}\nfunction mqtt(topic,payload,retain=false){const m={topic,payload:typeof payload==='string'?payload:JSON.stringify(payload),retain,qos:1};out[8]=[].concat(out[8]||[],m);}\nfunction publish(r){if(!cfg.mqtt)return;const base='shwm/weather/'+cfg.id, online=r&&r.status!=='unavailable';const device={identifiers:['shwm_weather_'+cfg.id],name:cfg.name,manufacturer:'Smart Home With Me',model:'Weather Advisor',sw_version:'1.5-RC10-SHWM1'};// Remove the retired summary entity and any retained legacy values.\nmqtt(cfg.prefix+'/sensor/'+cfg.id+'/summary/config','',true);mqtt(base+'/summary','',true);mqtt(base+'/summary_attributes','',true);const sensors=[['today','Today mean','temperature','°C',r?.days?.[0]?.mean],['tomorrow','Tomorrow mean','temperature','°C',r?.days?.[1]?.mean],['tomorrow_min','Tomorrow minimum','temperature','°C',r?.days?.[1]?.min],['tomorrow_max','Tomorrow maximum','temperature','°C',r?.days?.[1]?.max],['delta','Tomorrow change',null,'°C',r?.delta],['consensus','Consensus',null,null,r?.days?.[1]?.agreement],['sources','Available model families',null,null,r?.families],['updated','Last retrieval','timestamp',null,r?.updated],['status','Status',null,null,r?.status],['forecast','Five-day forecast',null,null,r?.days?.length?'ready':null]];\nfor(const [id,name,dc,unit,value] of sensors){const c={name,unique_id:cfg.id+'_'+id,object_id:cfg.id+'_'+id,default_entity_id:'sensor.'+cfg.id+'_'+id,state_topic:base+'/'+id,device,expire_after:Math.ceil((cfg.interval+3*H)/1000)};if(id!=='status'){c.availability_topic=base+'/availability';}if(dc)c.device_class=dc;if(unit)c.unit_of_measurement=unit;if(id==='forecast')c.json_attributes_topic=base+'/forecast_attributes';mqtt(cfg.prefix+'/sensor/'+cfg.id+'/'+id+'/config',c,true);mqtt(c.state_topic,id==='status'?(r?.status||'unavailable'):(value==null?'unknown':String(value)),id==='forecast');}mqtt(base+'/forecast_attributes',r?{days:r.days,updated:r.updated,source:'Open-Meteo / optional HA weather',source_status:r.source_status,weather_daily:r.weather_daily,weather_hourly:r.weather_hourly,local_sensors:{temperature:cfg.localTemp,humidity:cfg.localHum,pressure:cfg.localPressure,condition:cfg.currentWeather,wind_speed:cfg.localWind,wind_bearing:cfg.localBearing,wind_gust_speed:cfg.localGust,uv_index:cfg.localUV,rain_total:cfg.localRain,illuminance:cfg.localLux},local_max_age_min:cfg.localMaxAge,model_sources:{temperature:'AIFS + ICON (single family if degraded)',other:'Open-Meteo Best Match',pressure:'surface_pressure'},valid_until:new Date(Date.parse(r.updated)+cfg.interval+3*H).toISOString()}: {local_sensors:{temperature:cfg.localTemp,humidity:cfg.localHum,pressure:cfg.localPressure,condition:cfg.currentWeather,wind_speed:cfg.localWind,wind_bearing:cfg.localBearing,wind_gust_speed:cfg.localGust,uv_index:cfg.localUV,rain_total:cfg.localRain,illuminance:cfg.localLux},local_max_age_min:cfg.localMaxAge},true);mqtt(base+'/availability',online?'online':'offline',true);mqtt(cfg.prefix+'/button/'+cfg.id+'/refresh/config',{name:'Refresh forecast',unique_id:cfg.id+'_refresh',default_entity_id:'button.'+cfg.id+'_refresh',command_topic:base+'/refresh',payload_press:'PRESS',device},true);}\nfunction fresh(r){const age=N-Date.parse(r?.updated);return !!r&&r.status!=='unavailable'&&age>=0&&age<cfg.interval+3*H;}\nfunction valid(r){return fresh(r)&&r.date===date(N,r.timezone);}\nfunction emitSummary(r){sendWeather('tts',r);}\nfunction unavailable(reason,details={}){st.fetchFailed=true;const cached=valid(st.last);save();node.status({fill:cached?'yellow':'red',shape:'ring',text:reason});put(7,{status:cached?'cached':'unavailable',reason,updated:st.last?.updated??null,...details});publish(cached?{...st.last,status:'cached'}:null);}\nfunction complete(){const j=job;job=null;context.set('job',null);const tz=j.loc.tz, day=date(N,tz), lang=st.lang||'en',pl=lang==='pl';const a=j.aifs||{},g=j.global||{},e=j.eu||{},met=j.met||{};const days=[],weather_hourly=[],weather_daily=[];const familyA=Object.keys(a).length>0,familyD=Object.keys(g).length+Object.keys(e).length>0;const grouped=new Map();for(let i=0;i<7*24;i++){const t=Date.parse(day+'T00:00:00Z')-24*H+i*H;const p=parts(t,tz),key=p.year+'-'+p.month+'-'+p.day;if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push({t,hour:Number(p.hour)});}for(let d=0;d<5;d++){const dt=nextDate(day,d),hours=grouped.get(dt)||[],pairs=[],aa=[],bb=[],mm=[],morning=[],night=[],ds=new Set();for(const {t,hour} of hours){const av=a[t],ev=e[t],gv=g[t],dv=finite(ev)?ev:gv;if(finite(av))aa.push(av);if(finite(dv)){bb.push(dv);ds.add(finite(ev)?'ICON-EU':'ICON Global');}if(finite(met[t]))mm.push(met[t]);if(finite(av)&&finite(dv))pairs.push([av,dv]);if(finite(av)&&finite(dv)){if(hour>=5&&hour<9)morning.push([av,dv]);if(hour<6)night.push((av+dv)/2);}}\nconst differences=pairs.map(([a,b])=>Math.abs(a-b));const full=hours.length>0&&pairs.length===hours.length, aFull=aa.length===hours.length,dFull=bb.length===hours.length;let values=full?pairs.map(p=>(p[0]+p[1])/2):aFull?aa:dFull?bb:[];const ma=full?avg(pairs.map(p=>p[0])):null,mb=full?avg(pairs.map(p=>p[1])):null,spread=full?Math.abs(ma-mb):null;const agreement=full?(spread<=cfg.agree?'high':spread>Math.max(3,cfg.agree)?'low':'medium'):'unconfirmed';days.push({date:dt,mean:values.length?rounded(avg(values)):null,min:values.length?rounded(Math.min(...values)):null,max:values.length?rounded(Math.max(...values)):null,aifs_mean:aFull?rounded(avg(aa)):null,icon_mean:dFull?rounded(avg(bb)):null,optional_ha_mean:mm.length===hours.length?rounded(avg(mm)):null,agreement,spread:rounded(spread),hourly_mean_abs_difference:differences.length?rounded(avg(differences)):null,hourly_max_difference:differences.length?rounded(Math.max(...differences)):null,hourly_agreement_pct:differences.length?rounded(100*differences.filter(v=>v<=cfg.agree).length/differences.length):null,morning_mean:morning.length===hours.filter(x=>x.hour>=5&&x.hour<9).length&&morning.length?rounded(avg(morning.map(([a,b])=>(a+b)/2))):null,morning_max_spread:morning.length===hours.filter(x=>x.hour>=5&&x.hour<9).length&&morning.length?rounded(Math.max(...morning.map(([a,b])=>Math.abs(a-b)))):null,night_min:night.length===hours.filter(x=>x.hour<6).length&&night.length?rounded(Math.min(...night)):null,paired_hours:pairs.length,expected_hours:hours.length,icon_sources:[...ds],method:full?'two_family_mean':aFull?'aifs_only':dFull?'icon_only':'insufficient'});\nconst rows=[];for(let i=0;i<values.length;i++){const t=hours[i].t,c=j.conditions?.[t]||{},row={datetime:new Date(t).toISOString(),temperature:rounded(values[i])};for(const k of ['condition','code','precipitation','precipitation_probability',...Object.keys(extraFields)])if(c[k]!=null)row[k]=c[k];rows.push(row);weather_hourly.push(row);}if(rows.length&&rows.length===hours.length){const q={datetime:rows[0].datetime,temperature:days[d].max,templow:days[d].min};const c=dailyCondition(rows);if(c)q.condition=c;if(rows.every(x=>typeof x.precipitation==='number'))q.precipitation=rounded(rows.reduce((n,x)=>n+x.precipitation,0));const probs=rows.map(x=>x.precipitation_probability).filter(x=>typeof x==='number');if(probs.length===rows.length)q.precipitation_probability=Math.max(...probs);const speeds=rows.map(x=>x.wind_speed),gusts=rows.map(x=>x.wind_gust_speed);if(speeds.every(Number.isFinite))q.wind_speed=rounded(avg(speeds));if(gusts.every(Number.isFinite))q.wind_gust_speed=rounded(Math.max(...gusts));weather_daily.push(q);}}\n\nconst today=days[0],tom=days[1],delta=today.mean!=null&&tom.mean!=null?rounded(tom.mean-today.mean):null;\nconst families=Number(familyA)+Number(familyD);const status=today.mean==null||tom.mean==null?'unavailable':today.agreement==='high'&&tom.agreement==='high'?'ok':'degraded';const r={version:'1.5-RC10-SHWM1',date:day,timezone:tz,updated:new Date(N).toISOString(),status,location_source:'home_assistant',days,delta,families,weather_daily,weather_hourly,source_status:j.sources||{},source_errors:j.errors||{},optional_weather_entity:cfg.weather||null,condition_source:'Open-Meteo best_match (not temperature consensus)',local_sensors:{temperature:cfg.localTemp,humidity:cfg.localHum,pressure:cfg.localPressure,condition:cfg.currentWeather,wind_speed:cfg.localWind,wind_bearing:cfg.localBearing,wind_gust_speed:cfg.localGust,uv_index:cfg.localUV,rain_total:cfg.localRain,illuminance:cfg.localLux},local_max_age_min:cfg.localMaxAge,message_horizon:'today_tomorrow'};r.current_model=currentValues(r,[]);if(status==='unavailable'){unavailable('forecast incomplete',{sources:r.source_status,source_errors:r.source_errors,families:r.families});return;}st.fetchFailed=false;st.invalidated=false;st.last=r;save();node.status({fill:status==='ok'?'green':status==='degraded'?'yellow':'red',shape:'dot',text:status+' | '+families+'/2'});put(6,r);put(7,{status,updated:r.updated,sources:r.source_status,families,timezone:tz,location_source:'home_assistant'});publish(r);}\nfunction advance(stage){if(stage==='aifs'){http('global','icon_global');}else if(stage==='global'){if(job.loc.eu)http('eu','icon_eu');else{job.sources.eu={status:'not_requested'};conditionsRequest();}}else if(stage==='eu')conditionsRequest();}\nfunction startModels(){http('aifs','ecmwf_aifs025_single');}\nfunction location(c){const lat=c?.latitude,lon=c?.longitude,tz=c?.time_zone; if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180||typeof tz!=='string'||!tz.trim())throw Error('Missing HA location/timezone: check Settings > System > General');parts(N,tz);const eu=cfg.icon==='eu'||(cfg.icon!=='global'&&lat>=29&&lat<=70&&lon>=-24&&lon<=45);return {lat,lon,tz,eu};}\nif(!msg._shwm&&msg.topic==='shwm/weather/'+cfg.id+'/refresh'&&(!cfg.mqtt||String(msg.payload)!=='PRESS'))return null;\nconst command=msg._shwm||(msg.topic==='shwm/weather/'+cfg.id+'/refresh'&&String(msg.payload)==='PRESS'&&cfg.mqtt?'refresh':msg.topic)||'tick';\nif(command==='message_timeout'){finishMessage(msg._weather_token,[]);return out;}\nif(command==='message_current'){const states=Array.isArray(msg.payload)?msg.payload:Array.isArray(msg.payload?.result)?msg.payload.result:[];finishMessage(msg._weather_token,msg.error?[]:states);return out;}\nif(command==='report_now'||command==='message'){sendWeather('daily',st.last);return out;}\nif(command==='tick'||command==='refresh'||command==='summary'){\n if(command==='summary'){emitSummary(st.last);return out;}\n if(job&&N-job.started>120000){job=null;context.set('job',null);unavailable('request timeout');}\n if(st.last&&!valid(st.last)&&!st.invalidated){unavailable('stale forecast');st.invalidated=true;save();}\n if(command==='tick'){for(const [token,p] of Object.entries(context.get('messageJobs')||{}))if(N-p.started>20000)finishMessage(token,[]);}\n if(!job&&(command==='refresh'||!st.attempt||N-st.attempt>=cfg.interval||((st.fetchFailed||!valid(st.last))&&N-st.attempt>=15*60000))){st.attempt=N;save();job={id:N,started:N,errors:{},sources:{aifs:{status:'pending'},global:{status:'pending'},eu:{status:'pending'},conditions:{status:'pending'},met:{status:cfg.weather?'pending':'disabled'}}};context.set('job',job);requestHA('config',{type:'get_config'});node.status({fill:'blue',shape:'dot',text:'fetching'});}\n return out;\n}\nif(!job||msg._run!==job.id)return null;\nif(command==='config'){try{const c=msg.payload?.result??msg.payload;job.loc=location(msg.error?null:c);st.lang=cfg.lang==='pl'||cfg.lang==='en'?cfg.lang:String(c?.language||'en').startsWith('pl')?'pl':'en';job.unit=c?.unit_system?.temperature||'°C';save();if(/^weather\\.[a-zA-Z0-9_]+$/.test(cfg.weather)){requestHA('met',{type:'call_service',domain:'weather',service:'get_forecasts',target:{entity_id:cfg.weather},service_data:{type:'hourly'},return_response:true});}else startModels();context.set('job',job);}catch(e){job=null;context.set('job',null);unavailable(e.message);}return out;}\nif(command==='met'){const p=msg.payload?.response||msg.payload?.service_response||msg.payload;const f=p?.[cfg.weather]?.forecast;job.met={};if(!msg.error&&Array.isArray(f)){for(const x of f){const t=Date.parse(x.datetime),v=job.unit==='°F'?(x.temperature-32)*5/9:x.temperature;if(typeof x.temperature==='number'&&Number.isFinite(t)&&finite(v))job.met[t]=v;}}else job.errors.met='unavailable';job.sources.met={status:Object.keys(job.met).length?'ok':'unavailable',hours:Object.keys(job.met).length,retrieved_at:new Date(N).toISOString()};context.set('job',job);startModels();return out;}\nif(command==='conditions'){job.conditions=!msg.error&&msg.statusCode===200?parseConditions(msg.payload):{};const hours=Object.values(job.conditions).filter(x=>x.condition).length;job.sources.conditions={status:hours?'ok':'unavailable',hours,retrieved_at:new Date(N).toISOString(),http_status:msg.statusCode??null};if(!hours)job.errors.conditions='unavailable';context.set('job',job);complete();return out;}\nif(['aifs','global','eu'].includes(command)){job[command]=!msg.error&&msg.statusCode===200?parse(msg.payload):{};const hours=Object.keys(job[command]).length;job.sources[command]={status:hours?'ok':'unavailable',hours,retrieved_at:new Date(N).toISOString(),http_status:msg.statusCode??null};if(!hours)job.errors[command]='unavailable';context.set('job',job);advance(command);return out;}\nreturn null;\n",
+    "outputs": 9,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 460,
+    "y": 220,
+    "wires": [
+      [
+        "5a9e120000000004"
+      ],
+      [
+        "5a9e120000000005"
+      ],
+      [],
+      [],
+      [
+        "5a9e12000000000a"
+      ],
+      [],
+      [],
+      [],
+      [
+        "5a9e120000000007"
+      ]
+    ]
+  },
+  {
+    "id": "5a9e120000000003",
+    "type": "inject",
+    "z": "5a9e120000000001",
+    "name": "Clock · every minute",
+    "props": [
+      {
+        "p": "topic",
+        "vt": "str"
+      },
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "60",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 4,
+    "topic": "tick",
+    "payload": "",
+    "payloadType": "date",
+    "x": 180,
+    "y": 60,
+    "wires": [
+      [
+        "5a9e120000000002"
+      ]
+    ]
+  },
+  {
+    "id": "5a9e120000000004",
+    "type": "ha-api",
+    "z": "5a9e120000000001",
+    "name": "Home Assistant API",
+    "server": "${HA_SERVER}",
+    "version": 1,
+    "debugenabled": false,
+    "protocol": "websocket",
+    "method": "get",
+    "path": "",
+    "data": "{}",
+    "dataType": "json",
+    "responseType": "json",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "results"
+      }
+    ],
+    "x": 790,
+    "y": 80,
+    "wires": [
+      [
+        "5a9e120000000002"
+      ]
+    ]
+  },
+  {
+    "id": "5a9e120000000005",
+    "type": "http request",
+    "z": "5a9e120000000001",
+    "name": "Open-Meteo · HTTPS",
+    "method": "GET",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 790,
+    "y": 130,
+    "wires": [
+      [
+        "5a9e120000000002"
+      ]
+    ]
+  },
+  {
+    "id": "5a9e120000000006",
+    "type": "catch",
+    "z": "5a9e120000000001",
+    "name": "Return request errors",
+    "scope": [
+      "5a9e120000000004",
+      "5a9e120000000005"
+    ],
+    "uncaught": false,
+    "x": 180,
+    "y": 130,
+    "wires": [
+      [
+        "5a9e120000000002"
+      ]
+    ]
+  },
+  {
+    "id": "5a9e120000000007",
+    "type": "mqtt out",
+    "z": "5a9e120000000001",
+    "name": "MQTT discovery & forecast",
+    "topic": "",
+    "qos": "",
+    "retain": "",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "${MQTT_BROKER}",
+    "x": 790,
+    "y": 420,
+    "wires": []
+  },
+  {
+    "id": "5a9e120000000008",
+    "type": "mqtt in",
+    "z": "5a9e120000000001",
+    "name": "MQTT refresh button",
+    "topic": "shwm/weather/shwm_weather/refresh",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "${MQTT_BROKER}",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 180,
+    "y": 420,
+    "wires": [
+      [
+        "5a9e120000000002"
+      ]
+    ]
+  },
+  {
+    "id": "5a9e120000000009",
+    "type": "function",
+    "z": "5a9e120000000001",
+    "name": "Public input • message or refresh",
+    "func": "const topic = String(msg.topic ?? '').trim().toLowerCase();\nconst payload = typeof msg.payload === 'string' ? msg.payload.trim().toLowerCase() : '';\nmsg.topic = (topic === 'refresh' || (!topic && payload === 'refresh')) ? 'refresh' : 'message';\ndelete msg._shwm; delete msg._run; delete msg._weather_token;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 250,
+    "y": 180,
+    "wires": [
+      [
+        "5a9e120000000002"
+      ]
+    ]
+  },
+  {
+    "id": "5a9e12000000000a",
+    "type": "delay",
+    "z": "5a9e120000000001",
+    "name": "HA message fallback • 5 s",
+    "pauseType": "delay",
+    "timeout": "5",
+    "timeoutUnits": "seconds",
+    "rate": "1",
+    "nbRateUnits": "1",
+    "rateUnits": "second",
+    "randomFirst": "1",
+    "randomLast": "5",
+    "randomUnits": "seconds",
+    "drop": false,
+    "allowrate": false,
+    "outputs": 1,
+    "x": 790,
+    "y": 170,
+    "wires": [
+      [
+        "5a9e120000000002"
+      ]
+    ]
+  },
+  {
+    "id": "5a9e12000000000b",
+    "type": "server",
+    "name": "SHWM — select your Home Assistant server",
+    "version": 6,
+    "addon": true,
+    "rejectUnauthorizedCerts": true,
+    "ha_boolean": [
+      "y",
+      "yes",
+      "true",
+      "on",
+      "home",
+      "open"
+    ],
+    "connectionDelay": true,
+    "cacheJson": true,
+    "heartbeat": false,
+    "heartbeatInterval": "30",
+    "areaSelector": "friendlyName",
+    "deviceSelector": "friendlyName",
+    "entitySelector": "friendlyName",
+    "statusSeparator": "at: ",
+    "statusYear": "hidden",
+    "statusMonth": "short",
+    "statusDay": "numeric",
+    "statusHourCycle": "h23",
+    "statusTimeFormat": "h:m",
+    "enableGlobalContextStore": false
+  },
+  {
+    "id": "5a9e12000000000c",
+    "type": "mqtt-broker",
+    "name": "SHWM — MQTT disabled (no connection)",
+    "broker": "localhost",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": false,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthPayload": "",
+    "closeTopic": "",
+    "closeQos": "0",
+    "closePayload": "",
+    "willTopic": "",
+    "willQos": "0",
+    "willPayload": ""
+  },
+  {
+    "id": "5a9e12000000000d",
+    "type": "tab",
+    "label": "SHWM Weather Advisor 1.5 RC10",
+    "disabled": false,
+    "info": "Select your Home Assistant server and optional MQTT broker in CONFIG. One instance per MQTT namespace. OUT 1: requested plain-text message. OUT 2: forecast and diagnostics."
+  },
+  {
+    "id": "5a9e12000000000e",
+    "type": "subflow:5a9e120000000001",
+    "z": "5a9e12000000000d",
+    "name": "SHWM Weather — CONFIG",
+    "env": [
+      {
+        "name": "HA_SERVER",
+        "value": "5a9e12000000000b",
+        "type": "conf-type"
+      },
+      {
+        "name": "MQTT_BROKER",
+        "value": "5a9e12000000000c",
+        "type": "conf-type"
+      }
+    ],
+    "x": 430,
+    "y": 200,
+    "wires": [
+      [
+        "5a9e120000000013"
+      ],
+      [
+        "5a9e120000000011"
+      ]
+    ]
+  },
+  {
+    "id": "5a9e12000000000f",
+    "type": "inject",
+    "z": "5a9e12000000000d",
+    "name": "Refresh now",
+    "props": [
+      {
+        "p": "topic",
+        "vt": "str"
+      },
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 4,
+    "topic": "refresh",
+    "payload": "",
+    "payloadType": "date",
+    "x": 150,
+    "y": 150,
+    "wires": [
+      [
+        "5a9e12000000000e"
+      ]
+    ]
+  },
+  {
+    "id": "5a9e120000000010",
+    "type": "inject",
+    "z": "5a9e12000000000d",
+    "name": "Get weather message",
+    "props": [
+      {
+        "p": "topic",
+        "vt": "str"
+      },
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 4,
+    "topic": "message",
+    "payload": "",
+    "payloadType": "date",
+    "x": 170,
+    "y": 210,
+    "wires": [
+      [
+        "5a9e12000000000e"
+      ]
+    ]
+  },
+  {
+    "id": "5a9e120000000011",
+    "type": "debug",
+    "z": "5a9e12000000000d",
+    "name": "Weather data / diagnostics",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 760,
+    "y": 260,
+    "wires": []
+  },
+  {
+    "id": "5a9e120000000012",
+    "type": "comment",
+    "z": "5a9e12000000000d",
+    "name": "OUT 1 → your notifier / TTS",
+    "info": "OUT 1: plain-text msg.payload for your own notifier or TTS. Schedule requests in your own flow. OUT 2: forecast and diagnostics. No unsolicited messages.",
+    "x": 450,
+    "y": 70,
+    "wires": []
+  },
+  {
+    "id": "5a9e120000000013",
+    "type": "debug",
+    "z": "5a9e12000000000d",
+    "name": "Weather message / OUT 1",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 720,
+    "y": 165,
+    "wires": []
+  },
+  {
+    "id": "5a9e120000000014",
+    "type": "global-config",
+    "env": [],
+    "modules": {
+      "node-red-contrib-home-assistant-websocket": "0.80.3"
+    }
+  }
+]

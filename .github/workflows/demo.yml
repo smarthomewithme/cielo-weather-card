@@ -1,44 +1,16 @@
-name: Demo
+name: Private demo check
 
-# Publishes the interactive demo (demo/ and the built card) to GitHub Pages.
-# Needs Settings, Pages, Source: GitHub Actions.
-
+# The upstream Pages publisher is intentionally disabled in this private import.
+# This manual workflow validates that the existing demo assets are present; it never deploys.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Site with the demo at root and legacy /demo/ redirect
-        run: |
-          mkdir -p _site/demo
-          cp demo/* _site/
-          cp -r dist _site/
-          printf '<!doctype html><meta charset="utf-8"><title>Cielo Weather Card</title><script>location.replace("../"+location.search+location.hash);</script><meta http-equiv="refresh" content="0; url=../">\n' > _site/demo/index.html
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - run: test -s demo/index.html && test -s dist/cielo-weather-card.js && test -s dist/cielo-shwm-weather-card.js

@@ -4,8 +4,8 @@
  * Generated from src/ via build.mjs. Edit the source modules rather than this bundle.
  */
 const VERSION = "__VERSION__";
-const CARD_TYPE = "cielo-weather-card";
-const EDITOR_TYPE = "cielo-weather-card-editor";
+const CARD_TYPE = "cielo-shwm-weather-card";
+const EDITOR_TYPE = "cielo-shwm-weather-card-editor";
 
 const CLOCK_SIZES = ["small", "medium", "large", "xlarge"];
 const CLOCK_STYLES = ["minimal", "stack", "flip", "analog"];

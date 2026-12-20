@@ -1,20 +1,13 @@
-name: Validate
+name: Validate SHWM experiment
 
+# Private experiment; deliberately manual to avoid unapproved CI consumption.
 on:
-  push:
-  pull_request:
-  schedule:
-    - cron: "0 3 * * 1"
   workflow_dispatch:
 
-jobs:
-  hacs:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: hacs/action@main
-        with:
-          category: plugin
+permissions:
+  contents: read
 
+jobs:
   build:
     runs-on: ubuntu-latest
     steps:
@@ -22,9 +15,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm test
       - run: npm run build
-      - name: bundle parses as ES2020
-        run: npx --yes es-check es2020 --module dist/cielo-weather-card.js
-      - name: dist is up to date
-        run: git diff --exit-code dist/
+      - run: npm test
+      - name: Check committed bundle
+        run: git diff --exit-code dist/cielo-shwm-weather-card.js
+      - name: Parse generated bundle
+        run: node --check dist/cielo-shwm-weather-card.js

@@ -21,11 +21,11 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === CARD_TYPE)) {
   window.customCards.push({
     type: CARD_TYPE,
-    name: "Cielo Weather Card",
+    name: "Cielo + SHWM (experimental)",
     description: "A living sky for any weather entity, with astronomical sun and moon tracking, volumetric clouds, precipitation, and an interactive forecast.",
     preview: true,
     documentationURL: "https://github.com/fabioscarparo/cielo-weather-card",
   });
 }
 
-console.info(`%c CIELO-WEATHER-CARD %c ${VERSION} `, "color: #fff; background: #3a72c3; font-weight: 500", "");
+console.info(`%c CIELO-SHWM-WEATHER-CARD %c ${VERSION} `, "color: #fff; background: #3a72c3; font-weight: 500", "");
