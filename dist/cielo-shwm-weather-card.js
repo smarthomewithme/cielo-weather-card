@@ -1,10 +1,10 @@
 // ---- 00-header.js ----
 /*!
- * Cielo Weather Card 0.1.16-shwm.1
+ * Cielo Weather Card 0.1.16-shwm.2
  * A living sky for Home Assistant weather entities.
  * Generated from src/ via build.mjs. Edit the source modules rather than this bundle.
  */
-const VERSION = "0.1.16-shwm.1";
+const VERSION = "0.1.16-shwm.2";
 const CARD_TYPE = "cielo-shwm-weather-card";
 const EDITOR_TYPE = "cielo-shwm-weather-card-editor";
 

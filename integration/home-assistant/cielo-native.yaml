@@ -1,0 +1,4 @@
+# Replace weather.home with your existing weather entity.
+type: custom:cielo-shwm-weather-card
+entity: weather.home
+decimals: 1

@@ -1,192 +1,40 @@
-> **Private SHWM experiment** — Cielo + SHWM v0.1.16-shwm.1. For the optional Node-RED / weather-station integration, [installation, configuration and testing](README-SHWM.md). This is an independent private import of Fabio Scarparo's project; the upstream project and original bundle are unchanged. The documentation below describes upstream Cielo.
+# Cielo + SHWM
 
-<p align="center">
-  <img alt="Cielo Weather Card" src="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/banner.jpg" width="100%">
-</p>
+**Prywatna wersja eksperymentalna 0.1.16-shwm.2** integrująca Cielo Weather Card z SHWM Weather Advisor oraz dowolnymi lokalnymi czujnikami Home Assistant.
 
-<h1 align="center">Cielo Weather Card</h1>
+## Pobierz i zainstaluj
 
-<p align="center">
-  <strong>A living sky for Home Assistant,<br>
-  with interactive hourly and daily forecasts.</strong>
-</p>
+1. **[Pobierz kompletną paczkę instalacyjną ZIP](downloads/Cielo-SHWM-0.1.16-shwm.2-HA.zip)** – zawiera gotową kartę JS, flow Node-RED, pakiet HA oraz przykłady konfiguracji.
+2. **[Instrukcja instalacji krok po kroku (PL)](INSTALL-PL.md)** – dokładnie co skopiować, gdzie umieścić oraz jak włączyć każdy tryb.
+3. [Plan testów na HA](docs/TEST-PLAN.md) – sprawdź wszystkie scenariusze przed użyciem w systemie produkcyjnym.
 
-<p align="center">
-  <a href="https://github.com/fabioscarparo/cielo-weather-card/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/fabioscarparo/cielo-weather-card?label=Release&color=3A72C3"></a>
-  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=fabioscarparo&repository=cielo-weather-card&category=plugin"><img alt="HACS Custom" src="https://img.shields.io/badge/HACS-Custom-41BDF5?logo=homeassistantcommunitystore&logoColor=fff"></a>
-  <a href="https://www.home-assistant.io/"><img alt="Home Assistant 2024.1+" src="https://img.shields.io/badge/Home_Assistant-2024.1%2B-18BCF2?logo=homeassistant&logoColor=fff"></a>
-  <a href="https://developer.mozilla.org/docs/Web/API/WebGL_API"><img alt="WebGL" src="https://img.shields.io/badge/WebGL-990000?logo=webgl&logoColor=fff"></a>
-  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-333"></a>
-  <a href="https://paypal.me/FlareZephyr"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy_me_a_coffee-PayPal-0070BA?logo=paypal&logoColor=fff"></a>
-</p>
+Nie potrzebujesz Node.js, npm ani kompilacji, aby zainstalować gotową kartę.
 
-<p align="center">
-  <a href="https://cielo.fscarparo.com/"><strong>Try the live demo</strong></a> with simulated skies across nine cities and every weather condition.
-</p>
+| Tryb | Jak działa |
+|---|---|
+| Standardowy Cielo | Zwykła encja `weather.*`; Node-RED i MQTT nie są wymagane. |
+| Hybrydowy SHWM | Użytkownik podaje dowolne lokalne encje w CONFIG w Node-RED; pozostałe wartości i prognozy pochodzą z Weather Advisora. |
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/scrub-dark.webp">
-    <img alt="Scrubbing along the hourly forecast in Rome transitions the live sky from sunset through rain and thunderstorms to sunrise and a clear morning, before gliding back to the present moment" src="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/scrub-light.webp" width="440">
-  </picture>
-</p>
+W trybie hybrydowym jeden czujnik temperatury i kompletna stacja pogodowa to dwa warianty tej samej konfiguracji. Bez wpisanych czujników karta korzysta ze zwykłej encji Cielo. Niedostępny pomiar jest zastępowany dostępną prognozą SHWM; gdy nie ma poprawnej prognozy SHWM, karta wraca do standardowej encji pogodowej.
 
-Cielo renders an atmospheric sky driven directly by your weather entity. Volumetric clouds catch the shifting light of the sun and moon over a layered landscape, while stars, lunar phases, rain, snow, hail, fog, and lightning mirror the conditions outside. Solar and lunar paths follow your local coordinates, and clouds drift with the reported wind speed and direction.
+### Pliki bez ZIP
 
-Below the horizon sit key weather metrics, a smooth temperature curve, and a multi-day outlook. Scrub along the timeline or select any upcoming day to watch the entire scene shift to that moment.
+- [Karta JS](dist/cielo-shwm-weather-card.js) → `/config/www/cielo-shwm-weather-card.js`
+- [Flow Node-RED](integration/node-red/shwm-weather-advisor.json) → menu Import w Node-RED
+- [Pakiet HA](integration/home-assistant/packages/cielo_shwm_weather.yaml) → `/config/packages/cielo_shwm_weather.yaml`
+- [Alternatywny szablon HA](integration/home-assistant/weather-template.yaml) → istniejący blok Template, **zamiast pakietu**
+- [Przykład karty Cielo](integration/home-assistant/cielo-native.yaml) oraz [karty hybrydowej](integration/home-assistant/cielo-example.yaml)
 
-- **Works with any weather integration** including Met.no, OpenWeatherMap, AccuWeather, Pirate Weather, and Open-Meteo.
-- **Current and legacy forecast APIs** supporting hourly, daily, and twice-daily streams, with automatic fallback for older providers.
-- **Native theme and locale awareness** honoring your light or dark theme, measurement units, number format, 12-hour or 24-hour clock, and time zone.
-- **Dashboard and wall layouts** fitting Sections and Masonry grids cleanly, or expanding into a full-screen kiosk display.
-- **Built-in visual editor and accessibility** with full keyboard navigation and screen reader labels.
-- **Sixteen languages out of the box** in English, Italiano, Deutsch, Français, Español, Português, Čeština, Norsk, Magyar, Polski, Nederlands, Dansk, Svenska, Български, ไทย, and עברית.
+### Status
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/wall-dark.svg">
-  <img alt="Cielo Weather Card across nine global scenes: sunset in Rome, snowfall in Oslo, a partly cloudy night in Tokyo, a nighttime storm in Singapore, rain in London, midday winter light in Reykjavik, summer noon in Sydney, an evening thunderstorm in New York, and polar night in Longyearbyen" src="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/wall-light.svg">
-</picture>
+Wersja do testów, nie wydanie produkcyjne. Karta i flow mają własne instrukcje; dotychczasowe testy automatyczne nie zastępują próby na działającym HA. Aktualny stan i historię zmian opisują [STATUS](docs/STATUS.md), [CHANGELOG](CHANGELOG.md) oraz [TEST-RESULTS](TEST-RESULTS.txt).
 
-Every image here is rendered by the card itself with `quality: cinema`. The default `auto` tier draws lighter clouds so it stays smooth on any device; see [Performance](#performance).
+## Dokumentacja i autorstwo
 
-## Wall panel mode
+- [English technical guide](README-SHWM.md)
+- [Original upstream Cielo documentation](docs/UPSTREAM-README.md)
+- [Upstream Cielo Weather Card — Fabio Scarparo](https://github.com/fabioscarparo/cielo-weather-card)
+- [SHWM Weather Advisor](https://github.com/smarthomewithme/shwm-weather-advisor)
+- [MIT license (Cielo)](LICENSE) · [MIT license (Weather Advisor)](integration/LICENSE)
 
-Set `layout: kiosk` to turn Cielo into a dedicated ambient display for mounted tablets. The sky stretches edge to edge behind a large clock and date, while the forecast settles onto a frosted glass sheet along the bottom. In landscape orientation, the hourly curve and daily outlook sit side by side; in portrait, the clock rises to the top like a lock screen so the horizon stays open.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/kiosk-scrub-dark.webp">
-    <img alt="Cielo wall panel layout on a 1280 by 800 tablet showing Rome, with a large clock above the live sky and a frosted forecast deck below as the timeline scrubs from sunset through an evening storm into morning" src="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/kiosk-scrub-light.webp">
-  </picture>
-</p>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/kiosk-wall-dark.svg">
-  <img alt="Four wall panel displays showcasing sunset in Rome and a thunderstorm in New York in landscape, alongside snowfall in Oslo and night skies in Tokyo in portrait" src="https://raw.githubusercontent.com/fabioscarparo/cielo-weather-card/main/images/kiosk-wall-light.svg">
-</picture>
-
-```yaml
-type: custom:cielo-weather-card
-entity: weather.home
-layout: kiosk
-```
-
-Place the card alone in a **Panel** view to fill the viewport beneath the top bar, or drop it into a **Sections** view where it spans the full width automatically. If a kiosk integration hides the header bar, add `cw-kiosk-height: 100vh` to your theme so the sky reaches the top edge.
-
-## Installation
-
-### Via HACS (recommended)
-
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=fabioscarparo&repository=cielo-weather-card&category=plugin)
-
-1. Select the button above, or open **HACS**, choose **Custom repositories** from the top-right menu, and add `https://github.com/fabioscarparo/cielo-weather-card` with category **Dashboard**.
-2. Download **Cielo Weather Card** and reload your browser.
-
-### Manual installation
-
-[![Open your Home Assistant instance and show your dashboard resources.](https://my.home-assistant.io/badges/lovelace_resources.svg)](https://my.home-assistant.io/redirect/lovelace_resources/)
-
-1. Copy `dist/cielo-weather-card.js` to `config/www/`.
-2. Select the button above, or go to **Settings**, open **Dashboards**, choose **Resources** from the top-right menu, and add `/local/cielo-weather-card.js` as a **JavaScript module**.
-3. Reload your browser.
-
-## Configuration
-
-Add the card through the visual dashboard editor by searching for **Cielo**, or configure it in YAML.
-
-```yaml
-type: custom:cielo-weather-card
-entity: weather.home
-```
-
-| Option | Default | Description |
-| --- | --- | --- |
-| `entity` | Required | Target Home Assistant `weather` entity. |
-| `name` | Entity name | Custom title shown over the sky. |
-| `layout` | `card` | Standard dashboard `card` or full-screen `kiosk` wall panel. |
-| `show_clock` | `true` (`kiosk`), `false` (`card`) | Clock and date overlay over the sky. |
-| `clock_style` | `minimal` | Clock face style: `minimal`, `stack`, `flip`, or `analog`. |
-| `clock_size` | `medium` | Clock scale: `small`, `medium`, `large`, or `xlarge` (also overridable via `--cw-clock-scale`). |
-| `swap_clock` | `false` | Card only: puts the clock on the left under the name, as on the wall panel, and the temperature on the right. |
-| `weather_position` | `bottom` | Wall panel only: where the temperature, condition and highs and lows sit. `bottom` keeps them by the clock, `top` moves them to the top right corner, opposite the name. |
-| `show_metrics` | `true` | Frosted metric badges anchored along the lower horizon. |
-| `metrics` | `wind`, `humidity`, `precipitation`, `uv_index`, `pressure` | Ordered badge list. Also accepts `feels_like`, `wind_gust`, `visibility`, `dew_point`, `cloud_coverage`, `sunrise`, and `sunset`. |
-| `show_hourly` | `true` | Interactive hourly temperature and precipitation graph. |
-| `hours_to_show` | `24` | Hours plotted on the graph, from 6 to 72. |
-| `show_daily` | `true` | Multi-day forecast strip. |
-| `forecast_days` | `7` | Number of days shown, from 1 to 14. |
-| `decimals` | `0` | Decimal places for temperatures, from 0 to 2. |
-| `sky_height` | `220` | Sky height in pixels for card layout, from 140 to 420. |
-| `scenery` | `mountains` | Horizon silhouette: `mountains`, `hills`, or `none`. |
-| `quality` | `auto` | Rendering tier: `auto`, `low`, `medium`, `high`, or `cinema` (WebGL 2 volumetric clouds and light shafts). |
-| `animations` | `true` | Set to `false` for static minute-by-minute frames. |
-| `parallax` | `true` | Subtle landscape depth shift following the pointer. |
-| `veil` | `false` | Subtle daytime shading behind sky text for better legibility over fog, snow, or bright clouds; fades out at night. |
-| `metrics_blur` | `false` | Frosted glass metric chips that blur the sky behind them, like the glass clock styles. The chip strip then scrolls without its edge fade. |
-
-### Complete example
-
-```yaml
-type: custom:cielo-weather-card
-entity: weather.home
-name: Home
-metrics:
-  - feels_like
-  - wind
-  - precipitation
-  - sunrise
-  - sunset
-hours_to_show: 36
-forecast_days: 5
-sky_height: 260
-scenery: hills
-```
-
-## Controls
-
-- **Open native details** by tapping the sky or any metric badge.
-- **Move through the hours** by dragging across the graph or stepping with the arrow keys.
-- **Jump to another day** by tapping it in the forecast strip to inspect midday conditions, then tap **Now** to return.
-- **Auto-reset** brings the card back to live conditions after 45 seconds of inactivity.
-
-## Performance
-
-Rendering runs entirely on the viewing device (phone, tablet, or browser), adding zero load to your Home Assistant host, even on a Raspberry Pi.
-
-On the client, Cielo adapts automatically to protect battery and GPU headroom:
-
-- **Scaled canvas and frame caps** draw at a fraction of native pixel density, capped between 15 and 60 FPS by quality preset.
-- **Idle pause** suspends rendering whenever the card leaves the viewport, the tab moves to the background, or the dashboard closes.
-- **Adaptive tiers** (`quality: auto`) pick a starting preset from CPU cores and device memory, then step down through medium, low, lite, and minute-interval snapshots if frame times slip.
-- **Cinema tier** (`quality: cinema`) uses WebGL 2 to precompute tileable 3D Perlin-Worley cloud volumes (~9 MB VRAM), raymarch clouds at three quarters of the CSS resolution (up to about 0.5 megapixels) with temporal reprojection, and add radial light shafts. Devices without WebGL 2 or floating-point render targets fall back cleanly to `high`, and sustained frame drops automatically step down to `high`.
-- **Hardware fallbacks** switch straight to static rendering on software GPUs (such as VMs or basic kiosks) and fall back to a matched CSS sky gradient when WebGL is unavailable.
-- **Reduced motion** honors both `animations: false` and the system reduced-motion setting.
-
-On older tablets, `quality: low` or `animations: false` offers the lowest power footprint.
-
-## Development
-
-Cielo is written in dependency-free JavaScript. Modules in `src/` are concatenated in filename order by `build.mjs` into `dist/cielo-weather-card.js`.
-
-```bash
-npm run build
-npm test
-```
-
-To run the interactive demo locally, serve the repository root and open `http://localhost:8787/demo/`:
-
-```bash
-python3 -m http.server 8787
-```
-
-URL parameters set the initial scene and stay synchronized as you adjust controls, so any view can be shared directly (for example, `?city=oslo&cond=snowy&time=16:30&theme=dark&lang=it`). Add `layout=landscape` or `layout=portrait` for wall panels, or `panel=0` to isolate the card.
-
-## Support
-
-Enjoying Cielo? Consider buying me a coffee. Your support keeps the skies moving and helps make Cielo even better.
-
-<a href="https://paypal.me/FlareZephyr"><img alt="Buy me a coffee via PayPal" src="https://img.shields.io/badge/Buy_me_a_coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=fff"></a>
-
-## License
-
-Released under the [MIT License](LICENSE).
+To niezależna prywatna kopia do eksperymentów. Oryginalny bundle Cielo pozostaje w `dist/cielo-weather-card.js`, a karta SHWM używa odrębnej nazwy `custom:cielo-shwm-weather-card`. Nie zmieniono oryginalnego projektu Fabio i nie opublikowano wydania HACS ani GitHub Pages.

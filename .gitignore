@@ -4,3 +4,5 @@ node_modules/
 # images, and local settings
 tools/
 .claude/
+__pycache__/
+*.pyc

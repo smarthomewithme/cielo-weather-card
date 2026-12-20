@@ -1,4 +1,4 @@
-# Cielo + SHWM experiment · 0.1.16-shwm.1
+# Cielo + SHWM experiment · 0.1.16-shwm.2
 
 Private integration experiment based on Fabio Scarparo's MIT-licensed Cielo Weather Card 0.1.16 and SHWM Weather Advisor 1.5 RC10. The original Cielo source, license and credit are retained. This private imported repository preserves the original Cielo history and assets. The experimental build is distinct from the original Cielo bundle, which remains available for comparison. Base upstream commit: d3b0beda96ade4fbfa884d874f89145078117f74.
 
@@ -18,9 +18,11 @@ The experimental card uses a distinct custom element, `custom:cielo-shwm-weather
 
 ## Manual test install (HA, not deployed automatically)
 
+For the complete Polish installation guide and ready-made download, see [INSTALL-PL.md](INSTALL-PL.md). The package variant is available in `integration/home-assistant/packages/cielo_shwm_weather.yaml` (use it OR the list-item template below, never both).
+
 1. Back up the current Node-RED flow. Use the provided `integration/node-red/shwm-weather-advisor.json` as an update to the existing Advisor, NOT a second concurrently deployed copy: it shares the original node IDs, MQTT topics and discovery IDs. Preserve/re-enter existing CONFIG server, MQTT broker, preferences, optional model and sensors; enable MQTT. Press Refresh now after config changes. Verify `sensor.shwm_weather_forecast` is ready and its attributes include `local_sensors` and `valid_until`.
 2. Append the list item from `integration/home-assistant/weather-template.yaml` to the existing template configuration (or root of the template include). Do not duplicate the top-level template key. This is a separate weather entity with unique_id `cielo_shwm_weather`; it doesn't replace `weather.pogodynka`. Validate configuration in HA before reloading templates/restarting. Check actual entity ID in HA.
-3. Copy `dist/cielo-shwm-weather-card.js` to `/config/www/`. Add a Lovelace resource `/local/cielo-shwm-weather-card.js?v=1` of type JavaScript module. Keep the existing Cielo resource unchanged. 
+3. Copy `dist/cielo-shwm-weather-card.js` to `/config/www/`. Add a Lovelace resource `/local/cielo-shwm-weather-card.js?v=0.1.16-shwm.2` of type JavaScript module. Keep the existing Cielo resource unchanged. 
 4. Add a new experimental card using the example below. Select your normal weather entity and the hybrid template entity. The optional forecast sensor defaults to `sensor.shwm_weather_forecast`. Change it only if your entity ID differs (the HA template source must then match).
 
 ```yaml
@@ -54,6 +56,6 @@ The forecast uses the existing AIFS + ICON temperature consensus and Open-Meteo 
 
 ## Verification
 
-Run `npm run build` then `npm test` (30 tests), including upstream tests and the experiment's native/temperature/full-station/failure/source-switch and station-extra tests. The template rendering test requires Python 3, PyYAML and Jinja2: `python3 tests/test_template.py`. Neither simulated tests nor YAML parsing constitute validation on a running Home Assistant. Before release, test real HA entity IDs, MQTT payload refresh, weather.get_forecasts, card rendering in dashboard and fallback by temporarily disabling a selected sensor. ESP firmware isn't modified.
+Run `npm run package:ha` to rebuild the bundle, generate the HA package from the canonical template, and create the installation ZIP and SHA-256 file. Run `npm test` (30 tests), including upstream tests and the experiment's native/temperature/full-station/failure/source-switch and station-extra tests. The template rendering test requires Python 3, PyYAML and Jinja2: `python3 tests/test_template.py`. Run `python3 tests/test_install_package.py` with the same Python dependencies to validate the installed package against canonical sources. Neither simulated tests nor YAML parsing constitute validation on a running Home Assistant. Before release, test real HA entity IDs, MQTT payload refresh, weather.get_forecasts, card rendering in dashboard and fallback by temporarily disabling a selected sensor. ESP firmware isn't modified.
 
 This code is experimental; retain the existing dashboard/flow backup and original Cielo. No HACS release has been published. The original upstream Pages publishing workflow is replaced with a manual, non-deploying check. Validation is manual, and no Actions run is required for the local test build.
