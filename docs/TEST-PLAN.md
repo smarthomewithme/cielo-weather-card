@@ -1,16 +1,15 @@
-# Plan odbioru Cielo + SHWM – testowy Home Assistant
+# Home Assistant test plan
 
-Po instalacji wyłącznie na testowym HA:
+Use the test HA system and an isolated MQTT instance or namespace. Do not overwrite the production Weather Advisor configuration.
 
-- [ ] Zwykła karta działa bez Node-RED i MQTT; odczyty oraz prognoza pochodzą z normalnej encji, wygląd i animacje Cielo działają.
-- [ ] Pełny flow NR wgrany tylko raz, węzeł CONFIG połączony z testowym HA i odizolowanym MQTT; forecast sensor ma stan ready, aktualne local_sensors i valid_until.
-- [ ] Pakiet/template poprawnie zwalidowany w HA; weather.cielo_shwm_weather istnieje, hourly/daily dostępne (akcja weather.get_forecasts w Narzędziach deweloperskich).
-- [ ] W CONFIG wpisana wyłącznie temperatura: porównaj jej wartość ze stanem czujnika i atrybutem encji pogody w tej samej minucie.
-- [ ] Wpisana reszta stacji: sprawdź osobno wilgotność, ciśnienie (jeśli dostępne), kierunek i prędkość wiatru, poryw, UV, sumę opadu i luksomierz.
-- [ ] Pusta/inwalidna/niedostępna encja lub odczyt po przekroczeniu maks. wieku: właściwy parametr z prognozy, jeśli model go udostępnia; bez zastępowania braków zerem.
-- [ ] Rzeczywiste zero wiatru/UV/deszczu zachowane; sumy opadów i luksomierz nie udają prognozy.
-- [ ] W trybie hybrydowym przyszłe dane godzinowe i dzienne pozostają z modeli, niezależne od zmian czujników.
-- [ ] Symulacja utraty SHWM bez zatrzymywania stacji: na czas testu odłącz zasób SHWM wyłącznie w konfiguracji testowej karty, zweryfikuj powrót do podstawowej encji; przywróć. Osobno sprawdź rzeczywistą utratę dostępności prognozy na testowym MQTT i automatyczny powrót po odzyskaniu, pamiętając o retained i terminie ważności.
-- [ ] Zapisz wyniki, screeny obu wariantów i ewentualne błędy konsoli/logów. Szczególnie porównaj wiatr z ESP i wyświetlaczem – dekodowanie stacji to osobny eksperyment.
+1. Install the single card bundle using the private-test instructions. Ensure the original and modified bundles are not loaded together. Add the usual Cielo card with a real weather entity.
+2. With no flow or no configured sensors, compare the card to native Cielo and check its native hourly and daily forecast.
+3. Import the optional flow, select your test HA and MQTT broker, enter only the temperature sensor, deploy and refresh. Confirm the MQTT forecast sensor is ready, the local temperature is displayed and the forecast is from SHWM.
+4. Add the station's humidity, wind speed, bearing, gust, UV, rain total and illuminance sensors. Confirm current readings agree with HA; leave unprovided sensors blank. Rain total and light should not appear as future predictions.
+5. Make one local sensor unavailable (or wait past the configured freshness limit). Verify only that measurement falls back to the SHWM model where available.
+6. Stop the forecast flow and wait until the MQTT state becomes unavailable or the forecast validity expires. Confirm native Cielo resumes. Restore the flow and confirm automatic hybrid recovery.
+7. Select Cielo only in the visual editor. Confirm it remains native regardless of MQTT state.
+8. Compare °C / °F and supported wind units where available. Inspect browser and Node-RED logs for errors.
+9. When and only when public distribution is authorized, validate the standard HACS custom-dashboard repository installation and subsequent updates.
 
-Nie publikuj wydania HACS ani publicznego demo przed akceptacją. Produkcyjnego HA nie modyfikuj.
+Record actual observations and failures. Automated unit tests do not substitute for the live HA, HACS and radio-station checks.

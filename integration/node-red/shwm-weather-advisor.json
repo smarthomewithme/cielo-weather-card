@@ -3,7 +3,7 @@
     "id": "5a9e120000000001",
     "type": "subflow",
     "name": "SHWM Weather Advisor 1.5 RC10 SHWM1",
-    "info": "## Quick setup\n- Language: automatic from HA, Polish or English.\n- Temperature / humidity / pressure sensors: optional HA entity IDs. Leave empty to use model values.\n- Current weather: optional external HA weather entity. Do not select the generated Pogodynka.\n- Home Assistant: select your existing HA server in CONFIG.\n- MQTT / HA sensors: enable to publish the forecast and discovery. Select your existing MQTT broker in CONFIG. Both internal MQTT nodes are already enabled. If MQTT is not needed, leave the toggle off and keep the inert \"SHWM — MQTT disabled\" broker (autoConnect=false). Do not use that placeholder when MQTT is enabled. Selecting a real broker with MQTT disabled suppresses weather publications and refresh commands, but the MQTT nodes may still connect/subscribe. No Edit subflow needed.\n- Location and time zone: automatically read from the selected HA server (get_config). No manual coordinates needed. ICON region: Auto recommended. Extra forecast is optional and not an independent vote.\n- Device name and MQTT prefix: leave defaults unless required. Fixed instance ID: shwm_weather. One instance per MQTT topic namespace.\n\n## Connections\nOUT 1: plain text msg.payload for own notifier / TTS. Any incoming public trigger requests a message, except explicit refresh. Local sensors are queried from HA; if no response is received within 5 seconds, model values are used. A late response cannot emit a duplicate. OUT 2: forecast and diagnostics. Refresh automatically every 6 hours; retries on failure and at date rollover. Manual msg.topic=refresh fetches without sending a weather message. Default Node-RED context only. No heating calculations, automatic reports or alerts. Model agreement threshold remains 2°C for diagnostics. Full five-day forecast with hourly temperatures; conditions use Open-Meteo Best Match. Local sensors are optional and read at message delivery. MQTT schema for Pogodynka RC2 unchanged.",
+    "info": "## Quick setup\n- Message language: English by default; automatic from HA or Polish also available.\n- Temperature / humidity / pressure sensors: optional HA entity IDs. Leave empty to use model values.\n- Current weather: optional external HA weather entity. Do not select the generated Pogodynka.\n- Home Assistant: select your existing HA server in CONFIG.\n- MQTT / HA sensors: enable to publish the forecast and discovery. Select your existing MQTT broker in CONFIG. Both internal MQTT nodes are already enabled. If MQTT is not needed, leave the toggle off and keep the inert \"SHWM — MQTT disabled\" broker (autoConnect=false). Do not use that placeholder when MQTT is enabled. Selecting a real broker with MQTT disabled suppresses weather publications and refresh commands, but the MQTT nodes may still connect/subscribe. No Edit subflow needed.\n- Location and time zone: automatically read from the selected HA server (get_config). No manual coordinates needed. ICON region: Auto recommended. Extra forecast is optional and not an independent vote.\n- Device name and MQTT prefix: leave defaults unless required. Fixed instance ID: shwm_weather. One instance per MQTT topic namespace.\n\n## Connections\nOUT 1: plain text msg.payload for own notifier / TTS. Any incoming public trigger requests a message, except explicit refresh. Local sensors are queried from HA; if no response is received within 5 seconds, model values are used. A late response cannot emit a duplicate. OUT 2: forecast and diagnostics. Refresh automatically every 6 hours; retries on failure and at date rollover. Manual msg.topic=refresh fetches without sending a weather message. Default Node-RED context only. No heating calculations, automatic reports or alerts. Model agreement threshold remains 2°C for diagnostics. Full five-day forecast with hourly temperatures; conditions use Open-Meteo Best Match. Local sensors are optional and read at message delivery. MQTT schema for Pogodynka RC2 unchanged.",
     "category": "SHWM",
     "in": [
       {
@@ -49,9 +49,7 @@
         "value": "5a9e12000000000b",
         "ui": {
           "label": {
-            "en-US": "Home Assistant",
-            "pl": "Home Assistant",
-            "pl-PL": "Home Assistant"
+            "en-US": "Home Assistant"
           },
           "type": "conf-types"
         }
@@ -59,12 +57,10 @@
       {
         "name": "LANGUAGE",
         "type": "str",
-        "value": "auto",
+        "value": "en",
         "ui": {
           "label": {
-            "en-US": "Language",
-            "pl": "Język",
-            "pl-PL": "Język"
+            "en-US": "Language"
           },
           "type": "select",
           "opts": {
@@ -72,25 +68,19 @@
               {
                 "v": "auto",
                 "l": {
-                  "en-US": "Automatic",
-                  "pl": "Automatycznie",
-                  "pl-PL": "Automatycznie"
+                  "en-US": "Automatic"
                 }
               },
               {
                 "v": "pl",
                 "l": {
-                  "en-US": "Polski",
-                  "pl": "Polski",
-                  "pl-PL": "Polski"
+                  "en-US": "Polish"
                 }
               },
               {
                 "v": "en",
                 "l": {
-                  "en-US": "English",
-                  "pl": "Angielski",
-                  "pl-PL": "Angielski"
+                  "en-US": "English"
                 }
               }
             ]
@@ -103,9 +93,7 @@
         "value": "",
         "ui": {
           "label": {
-            "en-US": "Temperature sensor",
-            "pl": "Czujnik temperatury",
-            "pl-PL": "Czujnik temperatury"
+            "en-US": "Temperature sensor"
           },
           "type": "input",
           "opts": {
@@ -121,9 +109,7 @@
         "value": "",
         "ui": {
           "label": {
-            "en-US": "Humidity sensor",
-            "pl": "Czujnik wilgotności",
-            "pl-PL": "Czujnik wilgotności"
+            "en-US": "Humidity sensor"
           },
           "type": "input",
           "opts": {
@@ -139,9 +125,7 @@
         "value": "",
         "ui": {
           "label": {
-            "en-US": "Pressure sensor",
-            "pl": "Czujnik ciśnienia",
-            "pl-PL": "Czujnik ciśnienia"
+            "en-US": "Pressure sensor"
           },
           "type": "input",
           "opts": {
@@ -157,9 +141,7 @@
         "value": "",
         "ui": {
           "label": {
-            "en-US": "Current weather",
-            "pl": "Aktualna pogoda",
-            "pl-PL": "Aktualna pogoda"
+            "en-US": "Current weather"
           },
           "type": "input",
           "opts": {
@@ -175,9 +157,7 @@
         "value": "",
         "ui": {
           "label": {
-            "en-US": "UV index",
-            "pl": "Indeks UV",
-            "pl-PL": "Indeks UV"
+            "en-US": "UV index"
           },
           "type": "input",
           "opts": {
@@ -193,9 +173,7 @@
         "value": "",
         "ui": {
           "label": {
-            "en-US": "Wind gust",
-            "pl": "Porywy wiatru",
-            "pl-PL": "Porywy wiatru"
+            "en-US": "Wind gust"
           },
           "type": "input",
           "opts": {
@@ -211,9 +189,7 @@
         "value": "",
         "ui": {
           "label": {
-            "en-US": "Wind bearing",
-            "pl": "Kierunek wiatru",
-            "pl-PL": "Kierunek wiatru"
+            "en-US": "Wind bearing"
           },
           "type": "input",
           "opts": {
@@ -229,9 +205,7 @@
         "value": "",
         "ui": {
           "label": {
-            "en-US": "Wind speed",
-            "pl": "Prędkość wiatru",
-            "pl-PL": "Prędkość wiatru"
+            "en-US": "Wind speed"
           },
           "type": "input",
           "opts": {
@@ -247,9 +221,7 @@
         "value": "",
         "ui": {
           "label": {
-            "en-US": "Illuminance",
-            "pl": "Natężenie światła",
-            "pl-PL": "Natężenie światła"
+            "en-US": "Illuminance"
           },
           "type": "input",
           "opts": {
@@ -265,9 +237,7 @@
         "value": "",
         "ui": {
           "label": {
-            "en-US": "Rain total",
-            "pl": "Suma opadu",
-            "pl-PL": "Suma opadu"
+            "en-US": "Rain total"
           },
           "type": "input",
           "opts": {
@@ -283,9 +253,7 @@
         "value": "30",
         "ui": {
           "label": {
-            "en-US": "Sensor max age (minutes)",
-            "pl": "Maks. wiek pomiaru (min)",
-            "pl-PL": "Maks. wiek pomiaru (min)"
+            "en-US": "Sensor max age (minutes)"
           },
           "type": "input",
           "opts": {
@@ -301,9 +269,7 @@
         "value": "false",
         "ui": {
           "label": {
-            "en-US": "MQTT / HA sensors",
-            "pl": "MQTT / encje HA",
-            "pl-PL": "MQTT / encje HA"
+            "en-US": "MQTT / HA sensors"
           },
           "type": "checkbox"
         }
@@ -314,9 +280,7 @@
         "value": "5a9e12000000000c",
         "ui": {
           "label": {
-            "en-US": "MQTT broker",
-            "pl": "Broker MQTT",
-            "pl-PL": "Broker MQTT"
+            "en-US": "MQTT broker"
           },
           "type": "conf-types"
         }
@@ -327,9 +291,7 @@
         "value": "auto",
         "ui": {
           "label": {
-            "en-US": "ICON region",
-            "pl": "Region ICON",
-            "pl-PL": "Region ICON"
+            "en-US": "ICON region"
           },
           "type": "select",
           "opts": {
@@ -337,25 +299,19 @@
               {
                 "v": "auto",
                 "l": {
-                  "en-US": "Automatic",
-                  "pl": "Automatycznie",
-                  "pl-PL": "Automatycznie"
+                  "en-US": "Automatic"
                 }
               },
               {
                 "v": "eu",
                 "l": {
-                  "en-US": "Europe",
-                  "pl": "Europa",
-                  "pl-PL": "Europa"
+                  "en-US": "Europe"
                 }
               },
               {
                 "v": "global",
                 "l": {
-                  "en-US": "Global",
-                  "pl": "Globalny",
-                  "pl-PL": "Globalny"
+                  "en-US": "Global"
                 }
               }
             ]
@@ -368,9 +324,7 @@
         "value": "",
         "ui": {
           "label": {
-            "en-US": "Extra forecast",
-            "pl": "Dodatkowa prognoza",
-            "pl-PL": "Dodatkowa prognoza"
+            "en-US": "Extra forecast"
           },
           "type": "input",
           "opts": {
@@ -386,9 +340,7 @@
         "value": "SHWM Weather Advisor",
         "ui": {
           "label": {
-            "en-US": "Device name",
-            "pl": "Nazwa urządzenia",
-            "pl-PL": "Nazwa urządzenia"
+            "en-US": "Device name"
           },
           "type": "input",
           "opts": {
@@ -404,9 +356,7 @@
         "value": "homeassistant",
         "ui": {
           "label": {
-            "en-US": "MQTT prefix",
-            "pl": "Prefiks MQTT",
-            "pl-PL": "Prefiks MQTT"
+            "en-US": "MQTT prefix"
           },
           "type": "input",
           "opts": {

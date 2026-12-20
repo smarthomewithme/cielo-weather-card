@@ -1,13 +1,12 @@
 {
-  "name": "cielo-shwm-weather-card",
-  "version": "0.1.16-shwm.2",
+  "name": "cielo-weather-card",
+  "version": "0.1.16-shwm.3",
   "description": "A living WebGL sky for Home Assistant weather entities, with astronomical sun and moon tracking, volumetric clouds, and an interactive forecast.",
   "type": "module",
   "private": true,
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test tests/*.test.mjs",
-    "package:ha": "npm run build && python3 scripts/package-ha.py"
+    "test": "node --test tests/*.test.mjs"
   },
   "author": "fabioscarparo",
   "license": "MIT"

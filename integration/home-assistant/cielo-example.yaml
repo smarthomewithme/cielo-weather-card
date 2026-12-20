@@ -1,7 +1,0 @@
-# Replace weather.home with your existing weather entity.
-# Check the actual entity IDs after installing the package and MQTT discovery.
-type: custom:cielo-shwm-weather-card
-entity: weather.home
-shwm_weather_entity: weather.cielo_shwm_weather
-shwm_forecast_sensor: sensor.shwm_weather_forecast
-decimals: 1

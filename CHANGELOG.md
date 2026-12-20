@@ -1,14 +1,20 @@
-# Changelog – SHWM private experiment
+# Changelog
 
-## 0.1.16-shwm.2
-- Główny README i pełna instrukcja instalacji w języku polskim.
-- Gotowy pakiet Home Assistant z template oraz równoważny wariant dla istniejącego include.
-- Oddzielne przykłady YAML standardowego i hybrydowego Cielo.
-- Jedna wersjonowana paczka instalacyjna, generowana z aktualnych źródeł i plików integracji, oraz test kompletności/zgodności paczki.
-- Bez zmian w logice odbioru ESP, prognozowania ani wyglądzie oryginalnego Cielo; kod karty SHWM przebudowany z numerem wersji.
-- Brak wdrożenia w HA.
+## 0.1.16-shwm.3 — private test candidate
 
-## 0.1.16-shwm.1
-- Pierwsza prywatna integracja Cielo 0.1.16 z Weather Advisor 1.5 RC10.
-- Opcjonalne lokalne sensory, automatyczny wybór źródła, fallback i osobne odczyty opadu/luksów.
-- 30 testów JS i lokalne testy Jinja; zachowany oryginalny bundle i historia.
+- Restored the original Cielo card type and HACS-compatible single-bundle distribution.
+- Read optional SHWM forecasts and local HA measurements directly, removing the template weather entity and YAML installation requirement.
+- Automatically use native Cielo when there are no configured observations or the SHWM forecast is unavailable or expired.
+- Preserve future forecast rows when showing local measurements. Convert supported units and validate freshness, including valid zero values.
+- Retain the prior private card type as a compatibility alias.
+- Keep the optional Node-RED flow as a standalone download. Remove obsolete ZIP, package and template installation files.
+- Provide English installation, configuration and testing documentation.
+- Keep the repository private; HACS installation remains blocked by repository visibility.
+
+## 0.1.16-shwm.2 / .1
+
+Earlier private experiments used a separate card type and an additional Home Assistant template. Superseded by this version; retained in Git history.
+
+## 0.1.16
+
+Original Cielo Weather Card by Fabio Scarparo.

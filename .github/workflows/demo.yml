@@ -13,4 +13,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: test -s demo/index.html && test -s dist/cielo-weather-card.js && test -s dist/cielo-shwm-weather-card.js
+      - run: test -s demo/index.html && test -s dist/cielo-weather-card.js

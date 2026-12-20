@@ -699,7 +699,7 @@ class CieloWeatherCard extends HTMLElement {
     if (config.entity && !String(config.entity).startsWith("weather.")) {
       throw new Error("Cielo Weather Card requires an entity in the weather domain.");
     }
-    if (config.shwm_weather_entity && !/^weather\.[a-zA-Z0-9_]+$/.test(config.shwm_weather_entity)) throw new Error("SHWM weather must be a weather entity.");
+    if (config.shwm_mode && !["auto", "native"].includes(config.shwm_mode)) throw new Error("SHWM mode must be auto or native.");
     if (config.shwm_forecast_sensor && !/^sensor\.[a-zA-Z0-9_]+$/.test(config.shwm_forecast_sensor)) throw new Error("SHWM forecast must be a sensor entity.");
     if (this._config && this._config.quality !== config.quality) this._cinemaOff = false;
     const merged = { ...DEFAULTS, ...config };
@@ -723,14 +723,21 @@ class CieloWeatherCard extends HTMLElement {
     if (!this._config) return;
     const switched = this._syncWeatherEntity();
     this._maybeSubscribe(old);
-    if (switched || !old || this._changed(old, hass)) this._updateAll();
+    if (switched || !old || this._changed(old, hass)) {
+      if (this._shwmActive) this._dataVersion++;
+      this._updateAll();
+    }
   }
 
   _syncWeatherEntity() {
-    const next = shwmWeatherEntity(this._config, this._hass);
-    if (this._activeWeatherEntity === next) return false;
+    const next = this._config?.entity;
+    const hybrid = !!shwmPayload(this._config, this._hass);
+    const key = hybrid ? `shwm:${this._config.shwm_forecast_sensor || SHWM_FORECAST_SENSOR}:${next}` : `native:${next}`;
+    if (this._providerKey === key) return false;
     this._unsubscribe();
+    this._providerKey = key;
     this._activeWeatherEntity = next;
+    this._shwmActive = hybrid;
     this._sel = this._hover = this._dayKey = null;
     this._forecast = { hourly: null, daily: null, twice_daily: null };
     this._dataVersion++;
@@ -1095,7 +1102,7 @@ class CieloWeatherCard extends HTMLElement {
   _maybeSubscribe(old) {
     const hass = this._hass;
     const id = this._activeWeatherEntity;
-    if (!hass || !id || !this._connected) return;
+    if (!hass || !id || !this._connected || this._shwmActive) return;
     const so = hass.states[id];
     if (!so) return;
     const key = `${id}|${so.attributes.supported_features}`;
@@ -1151,7 +1158,7 @@ class CieloWeatherCard extends HTMLElement {
     const id = this._activeWeatherEntity;
     return (
       old.states[id] !== hass.states[id] ||
-      (this._config.shwm_weather_entity && shwmExtraChanged(this._config, old, hass)) ||
+      shwmExtraChanged(this._config, old, hass) ||
       old.locale !== hass.locale ||
       old.language !== hass.language ||
       old.themes !== hass.themes ||
@@ -1164,7 +1171,8 @@ class CieloWeatherCard extends HTMLElement {
   _buildModel() {
     const hass = this._hass;
     const c = this._config;
-    const so = hass.states[this._activeWeatherEntity];
+    const shwm = this._shwmActive ? shwmWeatherData(c, hass) : null;
+    const so = shwm?.state || hass.states[this._activeWeatherEntity];
     if (!so) return null;
     const a = so.attributes;
     const us = hass.config?.unit_system || {};
@@ -1179,9 +1187,9 @@ class CieloWeatherCard extends HTMLElement {
     const lat = num(hass.config?.latitude) ?? 45;
     const lon = num(hass.config?.longitude) ?? 9;
 
-    let hourly = this._forecast.hourly;
-    let daily = this._forecast.daily;
-    const twice = this._forecast.twice_daily;
+    let hourly = shwm ? normalizeForecast(shwm.hourly) : this._forecast.hourly;
+    let daily = shwm ? normalizeForecast(shwm.daily) : this._forecast.daily;
+    const twice = shwm ? null : this._forecast.twice_daily;
     if (!hourly && !daily && !twice && Array.isArray(a.forecast) && a.forecast.length) {
       const legacy = normalizeForecast(a.forecast);
       const gap = legacy.length > 1 ? legacy[1].t - legacy[0].t : 86400000;
@@ -1482,7 +1490,7 @@ class CieloWeatherCard extends HTMLElement {
     e.wrap.classList.toggle("rtl", this._rtl);
     const id = this._activeWeatherEntity;
     const so = id ? this._hass.states[id] : null;
-    if (!so) {
+    if (!so && !this._shwmActive) {
       e.wrap.classList.add("missing");
       e.alert.hidden = false;
       e.alert.firstElementChild.textContent = id ? t(this._hass, "entity_missing", { entity: id }) : t(this._hass, "no_entity");
@@ -1492,6 +1500,7 @@ class CieloWeatherCard extends HTMLElement {
     e.wrap.classList.remove("missing");
     e.alert.hidden = true;
     this._model = this._buildModel();
+    if (!this._model) return;
     this._renderGraph();
     this._renderDaily();
     this._updateFocus();
@@ -1521,7 +1530,7 @@ class CieloWeatherCard extends HTMLElement {
     else if (!clockVisible) when = capitalize(formatDayLong(v.t, hass));
     const polar = this._polarState(f.key, f.t ?? v.t);
     if (polar) when += `${when ? " · " : ""}${t(hass, polar)}`;
-    if (this._config.shwm_weather_entity && this._activeWeatherEntity === this._config.shwm_weather_entity && f.kind === "now") when += " · SHWM";
+    if (this._shwmActive && f.kind === "now") when += " · SHWM";
     e.when.textContent = when;
     if (clockVisible) this._updateClock(f);
 
@@ -1629,7 +1638,7 @@ class CieloWeatherCard extends HTMLElement {
   _renderMetrics(f) {
     if (!this._config.show_metrics) return;
     const keys = this._config.metrics.slice();
-    if (f.kind === "now" && this._config.shwm_weather_entity === this._activeWeatherEntity && this._activeWeatherEntity) {
+    if (f.kind === "now" && this._shwmActive) {
       const local = this._hass.states[this._config.shwm_forecast_sensor || SHWM_FORECAST_SENSOR]?.attributes?.local_sensors;
       if (local?.wind_gust_speed && !keys.includes("wind_gust")) keys.push("wind_gust");
       for (const key of ["rain_total", "illuminance"]) if (!keys.includes(key)) keys.push(key);
@@ -1651,7 +1660,7 @@ class CieloWeatherCard extends HTMLElement {
     switch (key) {
       case "rain_total":
       case "illuminance": {
-        if (f.kind !== "now" || !this._config.shwm_weather_entity || this._activeWeatherEntity !== this._config.shwm_weather_entity) return "";
+        if (f.kind !== "now" || !this._shwmActive) return "";
         const measured = shwmStationMetric(this._config, hass, key);
         if (!measured) return "";
         value = `${n(measured.value, key === "rain_total" ? 1 : 0)} ${measured.unit}`;
@@ -1668,7 +1677,7 @@ class CieloWeatherCard extends HTMLElement {
         break;
       case "wind":
         if (v.wind === undefined) return "";
-        value = `${n(v.wind, u.wind === "m/s" || (this._config.shwm_weather_entity && this._activeWeatherEntity === this._config.shwm_weather_entity) ? 1 : 0)} ${u.wind}`;
+        value = `${n(v.wind, u.wind === "m/s" || (this._shwmActive) ? 1 : 0)} ${u.wind}`;
         if (v.bearing !== undefined) {
           extra = windArrow(v.bearing);
           value += ` ${cardinal(v.bearing, hass)}`;
@@ -1676,7 +1685,7 @@ class CieloWeatherCard extends HTMLElement {
         break;
       case "wind_gust":
         if (v.gust === undefined) return "";
-        value = `${n(v.gust, u.wind === "m/s" || (this._config.shwm_weather_entity && this._activeWeatherEntity === this._config.shwm_weather_entity) ? 1 : 0)} ${u.wind}`;
+        value = `${n(v.gust, u.wind === "m/s" || (this._shwmActive) ? 1 : 0)} ${u.wind}`;
         break;
       case "humidity":
         if (v.humidity === undefined) return "";

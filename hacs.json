@@ -1,6 +1,6 @@
 {
-  "name": "Cielo + SHWM Experimental",
-  "filename": "cielo-shwm-weather-card.js",
+  "name": "Cielo Weather Card (SHWM)",
+  "filename": "cielo-weather-card.js",
   "render_readme": true,
   "homeassistant": "2024.1.0"
 }
