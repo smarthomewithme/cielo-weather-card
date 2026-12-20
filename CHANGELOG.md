@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.16-shwm.5 — automatic startup
+
+- Force forecast refresh on deployment and when sensor/configuration fields change.
+- Retry initial failures every minute for the first four attempts, then use the normal fifteen-minute failure backoff.
+- Reject stale responses from previous runs and invalidate cache on provider changes.
+- Remove deprecated MQTT Discovery `object_id` option; preserve `default_entity_id` and unique IDs.
+- Clarify card editor source selection and native/fallback entity field.
+
 ## 0.1.16-shwm.4 — public test candidate
 
 - Publish the repository for standard HACS custom-dashboard installation from the default branch.

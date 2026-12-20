@@ -27,6 +27,10 @@ The flow sends its discovery configuration, forecast attributes, states, and ava
 
 The optional HA refresh button is observed via HA state changes (default entity `button.shwm_weather_refresh`); the Node-RED inject button also works. Direct MQTT refresh-topic subscriptions were removed along with the independent MQTT broker connection.
 
+## Automatic startup and configuration changes
+
+The subflow starts its first forecast request on deployment (four-second startup inject). Its initialization marks the first periodic tick as a mandatory refresh, even if a cached forecast is still valid. A configuration fingerprint also detects sensor and provider changes. The first four startup attempts are one minute apart; after that, failed requests back off to fifteen minutes. Successful startup restores the six-hour schedule. Late replies from earlier runs are ignored, and changing the HA server, weather model region or optional weather source invalidates the old forecast cache. The manual refresh button remains available.
+
 ## Development
 
 ```sh

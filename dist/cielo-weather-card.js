@@ -1,10 +1,10 @@
 // ---- 00-header.js ----
 /*!
- * Cielo Weather Card 0.1.16-shwm.4
+ * Cielo Weather Card 0.1.16-shwm.5
  * A living sky for Home Assistant weather entities.
  * Generated from src/ via build.mjs. Edit the source modules rather than this bundle.
  */
-const VERSION = "0.1.16-shwm.4";
+const VERSION = "0.1.16-shwm.5";
 const CARD_TYPE = "cielo-weather-card";
 const EDITOR_TYPE = "cielo-weather-card-editor";
 
@@ -6540,9 +6540,9 @@ function editorSchema(hass, config) {
   const showClock = config?.show_clock !== undefined ? Boolean(config.show_clock) : kiosk;
   const opt = (prefix, values) => values.map((value) => ({ value, label: t(hass, `${prefix}_${value}`) }));
   return [
-    { name: "entity", required: true, selector: { entity: { filter: { domain: "weather" } } } },
     { name: "shwm_mode", selector: { select: { mode: "dropdown", options: [{ value: "auto", label: "Auto (Cielo + optional SHWM)" }, { value: "native", label: "Cielo only" }] } } },
     { name: "shwm_forecast_sensor", selector: { entity: { filter: { domain: "sensor" } } } },
+    { name: "entity", required: true, selector: { entity: { filter: { domain: "weather" } } } },
     {
       type: "grid",
       name: "",
@@ -6688,9 +6688,14 @@ class CieloWeatherCardEditor extends HTMLElement {
     this._form.computeLabel = (s) => {
       if (s.name === "shwm_mode") return "Weather source";
       if (s.name === "shwm_forecast_sensor") return "SHWM forecast sensor (optional)";
+      if (s.name === "entity") return this._config.shwm_mode === "native" ? t(this._hass, "editor_entity", null) : "Weather entity (native / fallback)";
       return t(this._hass, `editor_${s.name}`, null) ?? s.name;
     };
-    this._form.computeHelper = (s) => t(this._hass, `helper_${s.name}`, null);
+    this._form.computeHelper = (s) => {
+      if (s.name === "shwm_forecast_sensor") return "Auto-detected: sensor.shwm_weather_forecast. Select only to override.";
+      if (s.name === "entity" && this._config.shwm_mode !== "native") return "Select your regular weather.* entity, not the SHWM sensor.";
+      return t(this._hass, `helper_${s.name}`, null);
+    };
   }
 }
 

@@ -36,7 +36,7 @@ Requirements: Node-RED with `node-red-contrib-home-assistant-websocket`, an exis
 2. Open **SHWM Weather — CONFIG**.
 3. Select your existing **Home Assistant** server. Leave **Publish forecast to Home Assistant** enabled (the default).
 4. Enter the entity IDs of the sensors you want to use. Leave all others blank.
-5. Deploy and click **Refresh now**. Wait for `sensor.shwm_weather_forecast` to become `ready` in Home Assistant.
+5. Deploy. The flow starts automatically after about four seconds, including after changing sensor configuration. If HA is not ready yet, the first four attempts retry every minute. Wait for `sensor.shwm_weather_forecast` to become `ready` in Home Assistant.
 
 No additional Home Assistant YAML, template weather entity, custom integration, MQTT broker node, MQTT discovery file or second card is required. If the flow reports MQTT publication errors, check that **Settings → Devices & services → MQTT** is configured and connected in the selected Home Assistant. The flow retries failed publication batches automatically. The HA refresh button uses its default entity ID, `button.shwm_weather_refresh`; the Node-RED **Refresh now** inject button remains available if that entity has been renamed. When upgrading an earlier flow, stop/remove the older instance before importing and deploying the replacement.
 
@@ -64,11 +64,11 @@ These are examples, not required entity names. Use the actual IDs from your Home
 
 Temperature-only and full weather-station configurations are the same mode. Local observations do not overwrite future predictions. Rain total and illuminance are separate measured metrics, not forecast precipitation or solar irradiance. The card reads the published MQTT forecast and local HA entity states directly.
 
-The visual editor defaults to **Weather source → Auto (Cielo + optional SHWM)**. Select **Cielo only** to opt out even if the flow is installed. If HA has assigned a different entity ID to the MQTT forecast, set **SHWM forecast sensor (optional)** to the actual sensor.
+The visual editor defaults to **Weather source → Auto (Cielo + optional SHWM)**. The separate **SHWM forecast sensor (optional)** field is auto-detected by default. Choose your regular `weather.*` entity in **Weather entity (native / fallback)**; the MQTT forecast belongs to the `sensor.*` domain and is not selectable in the weather-entity field. Select **Cielo only** to opt out even if the flow is installed. If HA has assigned a different entity ID to the MQTT forecast, set **SHWM forecast sensor (optional)** to the actual sensor.
 
 ## Status and credits
 
-Version **0.1.16-shwm.4** is a public test candidate available from the default branch through HACS custom repositories. It is not an official upstream release or a verified stable version. The original Cielo project is not modified. GitHub Pages remains disabled. See the [test plan](docs/TEST-PLAN.md), [technical notes](README-SHWM.md), [status](docs/STATUS.md) and [changelog](CHANGELOG.md).
+Version **0.1.16-shwm.5** is a public test candidate available from the default branch through HACS custom repositories. It is not an official upstream release or a verified stable version. The original Cielo project is not modified. GitHub Pages remains disabled. See the [test plan](docs/TEST-PLAN.md), [technical notes](README-SHWM.md), [status](docs/STATUS.md) and [changelog](CHANGELOG.md).
 
 - [Original Cielo documentation](docs/UPSTREAM-README.md)
 - [Cielo MIT license](LICENSE) · [Weather Advisor MIT license](integration/LICENSE)
