@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.16-shwm.6 — SHWM without a native weather entity
+
+- Make the native weather entity optional in Auto mode and required only in Cielo-only mode.
+- Hide the SHWM sensor selector in Cielo-only mode and rebuild the editor schema when source mode changes.
+- Explain missing sources and optional fallback directly in the editor and card.
+- Preserve the Node-RED flow unchanged.
+
 ## 0.1.16-shwm.5 — automatic startup
 
 - Force forecast refresh on deployment and when sensor/configuration fields change.

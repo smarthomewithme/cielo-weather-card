@@ -74,7 +74,7 @@ test('new provider must not reuse cached data from the old Home Assistant server
 });
 test('card editor visibly distinguishes SHWM sensor and regular fallback weather entity',()=>{
   const s=readFileSync(new URL('../src/95-editor.js',import.meta.url),'utf8');
-  assert.ok(s.indexOf('name: "shwm_forecast_sensor"')<s.indexOf('name: "entity", required: true'));
-  assert.ok(s.includes('Weather entity (native / fallback)'));
-  assert.ok(s.includes('Select your regular weather.* entity, not the SHWM sensor.'));
+  assert.ok(s.indexOf('name: "shwm_forecast_sensor"')<s.indexOf('name: "entity", required: nativeOnly'));
+  assert.ok(s.includes('Weather entity (optional fallback)'));
+  assert.ok(s.includes('No weather entities found. Leave blank to use SHWM alone.'));
 });

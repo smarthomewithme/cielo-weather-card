@@ -1,10 +1,10 @@
 // ---- 00-header.js ----
 /*!
- * Cielo Weather Card 0.1.16-shwm.5
+ * Cielo Weather Card 0.1.16-shwm.6
  * A living sky for Home Assistant weather entities.
  * Generated from src/ via build.mjs. Edit the source modules rather than this bundle.
  */
-const VERSION = "0.1.16-shwm.5";
+const VERSION = "0.1.16-shwm.6";
 const CARD_TYPE = "cielo-weather-card";
 const EDITOR_TYPE = "cielo-weather-card-editor";
 
@@ -5141,7 +5141,7 @@ class CieloWeatherCard extends HTMLElement {
   _bindEvents() {
     const e = this._els;
     const moreInfo = () => {
-      const id = this._activeWeatherEntity;
+      const id = this._activeWeatherEntity || (this._shwmActive ? this._config.shwm_forecast_sensor || SHWM_FORECAST_SENSOR : null);
       if (id) this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true }));
     };
     e.hero.addEventListener("click", (ev) => {
@@ -5660,7 +5660,10 @@ class CieloWeatherCard extends HTMLElement {
     if (!so && !this._shwmActive) {
       e.wrap.classList.add("missing");
       e.alert.hidden = false;
-      e.alert.firstElementChild.textContent = id ? t(this._hass, "entity_missing", { entity: id }) : t(this._hass, "no_entity");
+      e.alert.firstElementChild.textContent = id ? t(this._hass, "entity_missing", { entity: id }) :
+        this._config.shwm_mode === "native" ?
+          "Cielo only needs a Home Assistant weather entity. Add a weather integration or select Auto to use SHWM." :
+          "SHWM forecast is not ready and no fallback weather entity is configured. Check the SHWM forecast sensor or select a weather entity.";
       this._model = null;
       return;
     }
@@ -6537,12 +6540,13 @@ async function loadHaForm() {
 
 function editorSchema(hass, config) {
   const kiosk = config?.layout === "kiosk";
+  const nativeOnly = config?.shwm_mode === "native";
   const showClock = config?.show_clock !== undefined ? Boolean(config.show_clock) : kiosk;
   const opt = (prefix, values) => values.map((value) => ({ value, label: t(hass, `${prefix}_${value}`) }));
   return [
-    { name: "shwm_mode", selector: { select: { mode: "dropdown", options: [{ value: "auto", label: "Auto (Cielo + optional SHWM)" }, { value: "native", label: "Cielo only" }] } } },
-    { name: "shwm_forecast_sensor", selector: { entity: { filter: { domain: "sensor" } } } },
-    { name: "entity", required: true, selector: { entity: { filter: { domain: "weather" } } } },
+    { name: "shwm_mode", selector: { select: { mode: "dropdown", options: [{ value: "auto", label: "Auto (SHWM + HA weather fallback)" }, { value: "native", label: "Cielo only (HA weather entity)" }] } } },
+    ...(!nativeOnly ? [{ name: "shwm_forecast_sensor", selector: { entity: { filter: { domain: "sensor" } } } }] : []),
+    { name: "entity", required: nativeOnly, selector: { entity: { filter: { domain: "weather" } } } },
     {
       type: "grid",
       name: "",
@@ -6660,6 +6664,8 @@ class CieloWeatherCardEditor extends HTMLElement {
       this._form = document.createElement("ha-form");
       this._form.addEventListener("value-changed", (ev) => {
         const config = { ...ev.detail.value };
+        // Keep a custom SHWM sensor when its field is hidden in native mode.
+        if (config.shwm_mode === "native" && !("shwm_forecast_sensor" in config) && this._config.shwm_forecast_sensor) config.shwm_forecast_sensor = this._config.shwm_forecast_sensor;
         const prevLayout = this._config.layout || DEFAULTS.layout;
         const nextLayout = config.layout || DEFAULTS.layout;
         // Preserve layout-specific show_clock default when switching layout without an explicit override.
@@ -6674,10 +6680,10 @@ class CieloWeatherCardEditor extends HTMLElement {
       });
       this.appendChild(this._form);
     }
-    // Rebuild the ha-form schema whenever the active language, layout, or clock visibility changes.
+    // Rebuild the ha-form schema whenever the active language, layout, clock visibility, or source mode changes.
     const kiosk = this._config.layout === "kiosk";
     const showClock = this._config.show_clock !== undefined ? Boolean(this._config.show_clock) : kiosk;
-    const key = `${langOf(this._hass)}|${kiosk}|${showClock}`;
+    const key = `${langOf(this._hass)}|${kiosk}|${showClock}|${this._config.shwm_mode === "native"}`;
     if (this._schemaKey !== key) {
       this._schema = editorSchema(this._hass, this._config);
       this._schemaKey = key;
@@ -6688,12 +6694,16 @@ class CieloWeatherCardEditor extends HTMLElement {
     this._form.computeLabel = (s) => {
       if (s.name === "shwm_mode") return "Weather source";
       if (s.name === "shwm_forecast_sensor") return "SHWM forecast sensor (optional)";
-      if (s.name === "entity") return this._config.shwm_mode === "native" ? t(this._hass, "editor_entity", null) : "Weather entity (native / fallback)";
+      if (s.name === "entity") return this._config.shwm_mode === "native" ? t(this._hass, "editor_entity", null) : "Weather entity (optional fallback)";
       return t(this._hass, `editor_${s.name}`, null) ?? s.name;
     };
     this._form.computeHelper = (s) => {
       if (s.name === "shwm_forecast_sensor") return "Auto-detected: sensor.shwm_weather_forecast. Select only to override.";
-      if (s.name === "entity" && this._config.shwm_mode !== "native") return "Select your regular weather.* entity, not the SHWM sensor.";
+      if (s.name === "entity") {
+        const hasWeather = Object.keys(this._hass.states || {}).some(id => id.startsWith("weather."));
+        if (this._config.shwm_mode === "native") return hasWeather ? "Select a Home Assistant weather entity." : "No weather entities found. Add a weather integration or choose Auto to use SHWM.";
+        return hasWeather ? "Optional: select a weather entity to use if SHWM is unavailable." : "No weather entities found. Leave blank to use SHWM alone.";
+      }
       return t(this._hass, `helper_${s.name}`, null);
     };
   }

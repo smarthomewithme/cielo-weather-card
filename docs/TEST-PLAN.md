@@ -14,4 +14,6 @@ Use the test HA system and an isolated MQTT instance or namespace. Do not overwr
 
 Verify deployment with existing cached data, startup with HA temporarily unavailable, and adding a sensor followed by Deploy without pressing Refresh now. Confirm the forecast entity attributes contain the new sensor IDs.
 
+With SHWM ready and no native weather entity, verify Auto mode saves and renders with the optional fallback blank. Switch to Cielo only: the SHWM selector should disappear and the card should explain the missing weather entity. Add a regular weather integration and confirm native mode works.
+
 Record actual observations and failures. Automated unit tests do not substitute for the live HA, HACS and radio-station checks.

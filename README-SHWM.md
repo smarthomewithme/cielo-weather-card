@@ -11,7 +11,7 @@ shwm_mode: auto
 shwm_forecast_sensor: sensor.shwm_weather_forecast
 ```
 
-Both SHWM options are optional and have the defaults shown. Set `shwm_mode: native` to disable the SHWM provider.
+Both SHWM options are optional and have the defaults shown. Set `shwm_mode: native` to disable the SHWM provider; this requires an existing HA weather entity. In Auto mode, `entity` is optional. When it is omitted and SHWM is unavailable, the card explains that there is no fallback instead of inventing weather data.
 
 The card activates the SHWM provider when the forecast sensor is ready, `valid_until` is in the future, at least one valid local entity ID is configured, and the forecast contains a numeric temperature for the current UTC hour. It reads `weather_hourly`, `weather_daily` and `local_sensors` from the MQTT sensor attributes and resolves those IDs directly against HA states.
 

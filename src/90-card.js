@@ -974,7 +974,7 @@ class CieloWeatherCard extends HTMLElement {
   _bindEvents() {
     const e = this._els;
     const moreInfo = () => {
-      const id = this._activeWeatherEntity;
+      const id = this._activeWeatherEntity || (this._shwmActive ? this._config.shwm_forecast_sensor || SHWM_FORECAST_SENSOR : null);
       if (id) this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true }));
     };
     e.hero.addEventListener("click", (ev) => {
@@ -1493,7 +1493,10 @@ class CieloWeatherCard extends HTMLElement {
     if (!so && !this._shwmActive) {
       e.wrap.classList.add("missing");
       e.alert.hidden = false;
-      e.alert.firstElementChild.textContent = id ? t(this._hass, "entity_missing", { entity: id }) : t(this._hass, "no_entity");
+      e.alert.firstElementChild.textContent = id ? t(this._hass, "entity_missing", { entity: id }) :
+        this._config.shwm_mode === "native" ?
+          "Cielo only needs a Home Assistant weather entity. Add a weather integration or select Auto to use SHWM." :
+          "SHWM forecast is not ready and no fallback weather entity is configured. Check the SHWM forecast sensor or select a weather entity.";
       this._model = null;
       return;
     }
