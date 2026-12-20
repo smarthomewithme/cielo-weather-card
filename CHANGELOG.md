@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.16-shwm.4 — public test candidate
+
+- Publish the repository for standard HACS custom-dashboard installation from the default branch.
+- Reuse the selected Home Assistant server’s MQTT integration via `mqtt.publish` instead of a separate broker connection.
+- Enable forecast publication by default; remove MQTT host and broker configuration from Node-RED.
+- Serialize MQTT discovery and forecast calls, report HA service failures, and retry with the latest forecast.
+- Preserve the HA refresh button through its default entity state and the Node-RED manual refresh.
+- Update English documentation and add transport regression tests.
+
 ## 0.1.16-shwm.3 — private test candidate
 
 - Restored the original Cielo card type and HACS-compatible single-bundle distribution.

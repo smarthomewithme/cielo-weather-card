@@ -1,6 +1,6 @@
 {
   "name": "cielo-weather-card",
-  "version": "0.1.16-shwm.3",
+  "version": "0.1.16-shwm.4",
   "description": "A living WebGL sky for Home Assistant weather entities, with astronomical sun and moon tracking, volumetric clouds, and an interactive forecast.",
   "type": "module",
   "private": true,

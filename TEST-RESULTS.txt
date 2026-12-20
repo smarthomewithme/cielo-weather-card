@@ -1,60 +1,68 @@
-Cielo 0.1.16-shwm.3
-Local automated validation — private candidate
+Cielo 0.1.16-shwm.4
+Local automated validation — public test candidate
 
 npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
 
-> cielo-weather-card@0.1.16-shwm.3 build
+> cielo-weather-card@0.1.16-shwm.4 build
 > node build.mjs
 
-dist/cielo-weather-card.js 0.1.16-shwm.3 (14 files, 278.9 KiB)
+dist/cielo-weather-card.js 0.1.16-shwm.4 (14 files, 278.9 KiB)
 npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
 
-> cielo-weather-card@0.1.16-shwm.3 test
+> cielo-weather-card@0.1.16-shwm.4 test
 > node --test tests/*.test.mjs
 
-✔ equinox noon sun is overhead at the equator (1.287654ms)
-✔ June solstice declination (0.184587ms)
-✔ sun in the south at local noon, northern hemisphere (0.17971ms)
-✔ sunrise and sunset in Rome on the summer solstice (3.142279ms)
-✔ polar night has no sunrise (4.333379ms)
-✔ moon phase at the April 2024 eclipse and the next full moon (0.319019ms)
-✔ src and dist contain no ES2021 logical assignment (8.293717ms)
-✔ Polish covers every card and editor string without English fallback (1.442066ms)
-✔ Home Assistant selects Polish for pl and pl-PL (0.553251ms)
-✔ every language covers every English string, with the same placeholders (7.74932ms)
-✔ scrollFromLeft is scrollLeft in left-to-right layouts (3.856502ms)
-✔ scrollFromLeft handles the standard RTL model, 0 at the right edge and negative leftwards (1.668697ms)
-✔ scrollFromLeft handles the older WebView RTL model, the maximum at the right edge (1.542747ms)
-✔ rtlScrollIsPositive detects the older model once and removes its probe (1.665261ms)
-✔ rtlScrollIsPositive detects the standard model and caches it (1.721636ms)
-✔ rtlScrollIsPositive does not cache a probe without layout (1.428105ms)
-✔ rtlScrollIsPositive is false without a document (1.390799ms)
-✔ native mode ignores a configured SHWM station (3.040277ms)
-✔ no local sensors: native Cielo (0.225599ms)
-✔ temperature only: local observation and model forecast (1.156406ms)
-✔ full station reads current observations, including zero, without a template entity (0.730267ms)
-✔ missing native entity does not prevent hybrid data (0.27999ms)
-✔ absent MQTT sensor: native (0.13951ms)
-✔ expired forecast: native (0.178938ms)
-✔ unavailable forecast: native (0.134331ms)
-✔ missing current forecast row: native (0.192419ms)
-✔ stale, invalid, missing, or unavailable local measurements use model values (0.415845ms)
-✔ invalid configured entity ID: native (0.154823ms)
-✔ metric-to-imperial conversions are consistent for local values and forecast (0.305659ms)
-✔ rain total zero is valid, stale rain is hidden (0.137547ms)
-✔ lux uses measured value and units only (0.151989ms)
-✔ local entity updates and MQTT updates invalidate view data (0.164587ms)
-✔ Node-RED function compiles and publishes optional station fields, freshness, and forecast rows (3.845216ms)
-✔ HACS distribution uses the original card name and a single bundle (3.000116ms)
-✔ hybrid provider removes native subscription, ignores late callback, and restores native when expired (6.478832ms)
-ℹ tests 35
+✔ equinox noon sun is overhead at the equator (1.489028ms)
+✔ June solstice declination (0.272361ms)
+✔ sun in the south at local noon, northern hemisphere (0.254213ms)
+✔ sunrise and sunset in Rome on the summer solstice (4.156635ms)
+✔ polar night has no sunrise (6.043214ms)
+✔ moon phase at the April 2024 eclipse and the next full moon (0.389047ms)
+✔ src and dist contain no ES2021 logical assignment (7.031135ms)
+✔ Polish covers every card and editor string without English fallback (1.206692ms)
+✔ Home Assistant selects Polish for pl and pl-PL (0.603571ms)
+✔ every language covers every English string, with the same placeholders (7.0475ms)
+✔ flow reuses only the selected HA server; no independent broker, credentials or MQTT node (1.411181ms)
+✔ HA websocket publishes exact topic, payload, QoS and retain; empty retained payload is preserved (2.113871ms)
+✔ new batch waits for active messages; only newest pending batch is sent (1.38439ms)
+✔ service error produces diagnostics, throttles retries, and ignores late replies (1.433323ms)
+✔ timed-out publication recovers with a fresh token and newer pending forecast (1.150878ms)
+✔ disabled publication clears queues and ignores late acknowledgements (1.559835ms)
+✔ HA refresh button triggers on a recent press, not startup or stale state (1.237418ms)
+✔ forecast publisher emits a single complete batch including discovery and forecast attributes (2.04015ms)
+✔ scrollFromLeft is scrollLeft in left-to-right layouts (3.662279ms)
+✔ scrollFromLeft handles the standard RTL model, 0 at the right edge and negative leftwards (1.5963ms)
+✔ scrollFromLeft handles the older WebView RTL model, the maximum at the right edge (1.617963ms)
+✔ rtlScrollIsPositive detects the older model once and removes its probe (1.746777ms)
+✔ rtlScrollIsPositive detects the standard model and caches it (1.739467ms)
+✔ rtlScrollIsPositive does not cache a probe without layout (1.419923ms)
+✔ rtlScrollIsPositive is false without a document (1.711574ms)
+✔ native mode ignores a configured SHWM station (2.26522ms)
+✔ no local sensors: native Cielo (0.236768ms)
+✔ temperature only: local observation and model forecast (1.187173ms)
+✔ full station reads current observations, including zero, without a template entity (0.793628ms)
+✔ missing native entity does not prevent hybrid data (0.354135ms)
+✔ absent MQTT sensor: native (0.196147ms)
+✔ expired forecast: native (0.190878ms)
+✔ unavailable forecast: native (0.169656ms)
+✔ missing current forecast row: native (0.267854ms)
+✔ stale, invalid, missing, or unavailable local measurements use model values (3.825515ms)
+✔ invalid configured entity ID: native (0.227063ms)
+✔ metric-to-imperial conversions are consistent for local values and forecast (0.467666ms)
+✔ rain total zero is valid, stale rain is hidden (0.229237ms)
+✔ lux uses measured value and units only (0.208314ms)
+✔ local entity updates and MQTT updates invalidate view data (0.272631ms)
+✔ Node-RED function compiles and publishes optional station fields, freshness, and forecast rows (4.772035ms)
+✔ HACS distribution uses the original card name and a single bundle (3.040861ms)
+✔ hybrid provider removes native subscription, ignores late callback, and restores native when expired (5.909682ms)
+ℹ tests 43
 ℹ suites 0
-ℹ pass 35
+ℹ pass 43
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 238.300469
+ℹ duration_ms 204.406327
 
 Generated JavaScript syntax: PASS
 Live HA / HACS / Node-RED end-to-end: NOT RUN

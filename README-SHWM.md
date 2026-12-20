@@ -21,6 +21,12 @@ Native WebSocket forecast subscriptions are suspended in SHWM mode, restored on 
 
 The flow uses AIFS and ICON temperature consensus and Open-Meteo Best Match for supported additional conditions. A valid single-family result can be used if the other family fails. The original Weather Advisor TTS output remains optional. No heating control is included. The flow needs internet access to Open-Meteo.
 
+## Home Assistant MQTT transport
+
+The flow sends its discovery configuration, forecast attributes, states, and availability through Home Assistant's existing MQTT integration using the websocket `call_service` command for `mqtt.publish`. It does not create its own broker connection. Messages are sent serially, and the newest pending forecast takes priority. HA service errors or timeouts cause a throttled retry. A successful service acknowledgement does not independently prove broker delivery; inspect the actual forecast sensor to verify it. MQTT discovery topics and unique IDs remain unchanged.
+
+The optional HA refresh button is observed via HA state changes (default entity `button.shwm_weather_refresh`); the Node-RED inject button also works. Direct MQTT refresh-topic subscriptions were removed along with the independent MQTT broker connection.
+
 ## Development
 
 ```sh

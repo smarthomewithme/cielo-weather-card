@@ -1,28 +1,21 @@
-# Cielo Weather Card — SHWM experiment
+# Cielo Weather Card — SHWM
 
 [Cielo Weather Card](https://github.com/fabioscarparo/cielo-weather-card) by Fabio Scarparo, with optional local weather observations and the [SHWM Weather Advisor](https://github.com/smarthomewithme/shwm-weather-advisor) forecast.
 
-This private experimental copy preserves the original card type, installation layout, visual design and native Home Assistant weather support. No Node-RED flow is required for standard Cielo.
+This independent experimental fork preserves the original card type, installation layout, visual design and native Home Assistant weather support. No Node-RED flow is required for standard Cielo.
 
 ## 1. Install Cielo
 
-### HACS (standard installation)
+### HACS (recommended)
 
-> This repository is currently private. HACS requires a public GitHub repository, so these steps will work only if public distribution is authorized later. For private testing, use the single-file installation below.
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=smarthomewithme&repository=cielo-weather-card&category=plugin)
 
 1. In Home Assistant, open **HACS → Custom repositories**.
 2. Enter `https://github.com/smarthomewithme/cielo-weather-card` and select **Dashboard** as the category.
-3. Add the repository, open **Cielo Weather Card (SHWM)** and select **Download**.
+3. Add the repository, open **Cielo Weather Card (SHWM)** and select **Download** (the default branch).
 4. Reload the browser, edit a dashboard and add the Cielo Weather Card. Select your normal `weather.*` entity.
 
-[Open the HACS repository in Home Assistant](https://my.home-assistant.io/redirect/hacs_repository/?owner=smarthomewithme&repository=cielo-weather-card&category=plugin) (requires public access).
-
-### Private testing (one file)
-
-1. While signed in to GitHub, [download cielo-weather-card.js](dist/cielo-weather-card.js) using GitHub's download raw file button.
-2. Copy it to `/config/www/cielo-weather-card.js` on your test Home Assistant.
-3. Under **Settings → Dashboards → Resources**, add `/local/cielo-weather-card.js?v=0.1.16-shwm.3` as a JavaScript module.
-4. Reload the browser and add the Cielo card. If the original Cielo resource is already loaded, replace it temporarily instead of loading both bundles: they use the same custom-element name.
+If the original Cielo is already installed, remove its HACS installation first and ensure its dashboard resource is no longer loaded. The two versions use the same custom-element name. Existing card configurations can be reused.
 
 The usual configuration is unchanged:
 
@@ -37,15 +30,15 @@ Replace `weather.home` with your own weather entity. Keep it configured as a fal
 
 **[Download the Node-RED flow](integration/node-red/shwm-weather-advisor.json)** using GitHub's download raw file button.
 
-Requirements: Node-RED with `node-red-contrib-home-assistant-websocket`, an existing Home Assistant server connection and an MQTT broker connected to Home Assistant. For testing, use an isolated test broker/namespace so the production Weather Advisor is not overwritten.
+Requirements: Node-RED with `node-red-contrib-home-assistant-websocket`, an existing Home Assistant server connection, and the MQTT integration already configured in that Home Assistant instance (Mosquitto or another supported broker). The flow uses HA’s existing broker connection through `mqtt.publish` automatically. **No MQTT broker address, port, username or password is required in Node-RED.** For testing, use a separate HA/MQTT environment.
 
 1. In Node-RED, open **Menu → Import**, select the downloaded JSON file and import it.
 2. Open **SHWM Weather — CONFIG**.
-3. Select your existing **Home Assistant** server, enable **MQTT / HA sensors** and select your existing **MQTT broker**.
+3. Select your existing **Home Assistant** server. Leave **Publish forecast to Home Assistant** enabled (the default).
 4. Enter the entity IDs of the sensors you want to use. Leave all others blank.
 5. Deploy and click **Refresh now**. Wait for `sensor.shwm_weather_forecast` to become `ready` in Home Assistant.
 
-No additional Home Assistant YAML, template weather entity, custom integration, MQTT discovery file or second card is required.
+No additional Home Assistant YAML, template weather entity, custom integration, MQTT broker node, MQTT discovery file or second card is required. If the flow reports MQTT publication errors, check that **Settings → Devices & services → MQTT** is configured and connected in the selected Home Assistant. The flow retries failed publication batches automatically. The HA refresh button uses its default entity ID, `button.shwm_weather_refresh`; the Node-RED **Refresh now** inject button remains available if that entity has been renamed. When upgrading an earlier flow, stop/remove the older instance before importing and deploying the replacement.
 
 | Optional field | Example entity ID |
 | --- | --- |
@@ -75,7 +68,7 @@ The visual editor defaults to **Weather source → Auto (Cielo + optional SHWM)*
 
 ## Status and credits
 
-Version **0.1.16-shwm.3** is a private test candidate. The original Cielo project is not modified. No public release or GitHub Pages deployment has been created. See the [test plan](docs/TEST-PLAN.md), [technical notes](README-SHWM.md), [status](docs/STATUS.md) and [changelog](CHANGELOG.md).
+Version **0.1.16-shwm.4** is a public test candidate available from the default branch through HACS custom repositories. It is not an official upstream release or a verified stable version. The original Cielo project is not modified. GitHub Pages remains disabled. See the [test plan](docs/TEST-PLAN.md), [technical notes](README-SHWM.md), [status](docs/STATUS.md) and [changelog](CHANGELOG.md).
 
 - [Original Cielo documentation](docs/UPSTREAM-README.md)
 - [Cielo MIT license](LICENSE) · [Weather Advisor MIT license](integration/LICENSE)
